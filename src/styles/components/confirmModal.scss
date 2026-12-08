@@ -1,0 +1,45 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Modale de confirmation générique (ConfirmModal).
+   ========================================== */
+.confirm-modal__text {
+  font-family: $font-base;
+  font-size: 14px;
+  color: var(--color-text);
+  line-height: 1.6;
+  margin: 0 0 $space-l;
+  /* Prose JUSTIFIÉE : pas de bord droit en dents de scie. Sans césure : jamais de mot coupé. */
+  text-align: justify;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+/* Sous 480 px, la ligne devient trop courte : la justification y creuserait des trous. */
+@media (max-width: $breakpoint-mobile) {
+  .confirm-modal__text {
+    text-align: left;
+  }
+}
+
+/* Un encart d'alerte dans le corps de la modale respire des deux côtés, davantage que
+   l'interligne : c'est lui qu'on doit voir en premier. La règle vit ICI et non dans la feuille
+   d'un écran, parce qu'elle décrit la modale et non une vue : posée dans la feuille d'une vue,
+   elle ne s'appliquerait qu'une fois cet écran visité, et deux modales identiques s'espaceraient
+   différemment selon le chemin parcouru. */
+.confirm-modal__text .alert {
+  margin: $space-l 0;
+}
+
+.confirm-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-s;
+}
+
+/* Confirmation d'une validation : survol vert du bouton principal (et non la teinte primaire). */
+.confirm-modal__actions--success .btn--primary:hover:not(:disabled) {
+  background: var(--color-successAction);
+  color: var(--color-primary);
+  opacity: 1;
+}

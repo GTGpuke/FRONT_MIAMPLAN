@@ -1,0 +1,310 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Historique d'une fiche : une barre d'outils, puis une frise d'événements.
+
+   UNE LIGNE PAR ÉVÉNEMENT, SON DÉTAIL À LA DEMANDE. C'est la seule forme qui reste lisible à
+   deux cents entrées : neuf fois sur dix on cherche QUAND et PAR QUI, pas la valeur exacte d'un
+   champ. La ligne entière est le bouton de dépliage, on ne vise pas un chevron.
+
+   LA FRISE EST GROUPÉE PAR JOUR, chaque ligne ne portant que son heure : répéter la date
+   complète sur trente lignes consécutives noierait l'information utile.
+
+   LA DENSITÉ EST VOULUE. Le nom du champ n'occupe pas une colonne fixe : « Prix : 12,4 → 13 »
+   se lit d'une traite, là où une colonne de cent soixante-dix pixels laisserait un vide sur
+   chaque ligne. Seule la barre d'outils reste immobile pendant le défilement, parce que sur
+   deux cents événements, remonter pour changer un filtre est exactement ce qu'on veut éviter.
+   ========================================== */
+
+.hist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* La fenêtre a sa hauteur propre : la liste défile à l'intérieur, la barre d'outils reste. */
+  max-height: 68vh;
+
+  &__outils {
+    display: flex;
+    flex-direction: column;
+    gap: $space-s;
+  }
+
+  /* Trois listes déroulantes côte à côte. La largeur minimale est GÉNÉREUSE, et ce n'est pas
+     cosmétique : le libellé de ces champs flotte au-dessus de la valeur, et les deux se
+     chevauchent dès que la colonne est trop étroite pour la plus longue des options. */
+  &__filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-m;
+
+    > * {
+      flex: 1 1 200px;
+      min-width: 190px;
+    }
+  }
+
+  /* Le compte, l'effacement et le sens de lecture tiennent sur UNE ligne : trois informations
+     brèves n'ont pas à occuper trois lignes. */
+  &__barre {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    padding-top: $space-s;
+    border-top: 1px solid var(--color-border);
+    font-family: $font-base;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  &__compte {
+    margin-right: auto;
+  }
+
+  &__vide {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: $space-s 0;
+    font-family: $font-base;
+    font-size: 14px;
+    color: var(--color-text-muted);
+
+    p {
+      margin: 0;
+      font-family: $font-base;
+    }
+  }
+
+  &__liste {
+    list-style: none;
+    margin: 0;
+    padding: 0 $space-xs 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    // C'est cette ligne qui fait défiler la frise sans emporter la barre d'outils.
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Séparateur de jour : un filet horizontal traversé par son libellé. Il structure la lecture
+     sans peser, et c'est le repère qu'on cherche en remontant le fil. */
+  &__jour {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0 0;
+    font-family: $font-base;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+  }
+
+  &__entree {
+    padding: $space-s 10px;
+    border-radius: 6px;
+    background: var(--color-surface-hover);
+    // Le filet de gauche porte la nature de l'événement ; la couleur est redéfinie plus bas.
+    border-left: 3px solid var(--color-border);
+
+    &--created {
+      border-left-color: var(--color-successText);
+    }
+
+    &--deleted {
+      border-left-color: var(--color-errorText);
+    }
+
+  }
+
+  /* La ligne ENTIÈRE est le bouton de dépliage : la cible est large, on ne vise pas un chevron
+     de douze pixels. Il faut donc le dépouiller de son apparence native. */
+  &__tete {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-s;
+    padding: 0;
+    background: none;
+    border: none;
+    text-align: left;
+    font-family: $font-base;
+    font-size: 13px;
+    color: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  /* CE QUI A CHANGÉ, lisible sans déplier. Un seul champ : sa transition. Plusieurs : leurs
+     noms. C'est l'information qu'on cherche en parcourant la frise, et « 3 champs » ne la
+     donnerait pas. Le résumé prend la place disponible et se coupe plutôt que de pousser
+     l'heure hors de la ligne. */
+  &__resume {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* ⚠ BLOC, ET SURTOUT PAS FLEX. `text-overflow: ellipsis` ne s'applique QU'AU TEXTE d'un bloc :
+     sur un conteneur flex, le contenu est coupé net, sans les points de suspension qui disent
+     qu'il manque quelque chose. La liste de noms est donc un bloc, elle. */
+  &__resume--noms {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__chevron {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+    color: var(--color-text-muted);
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__auteur {
+    color: var(--color-text);
+  }
+
+  /* L'heure est poussée à droite : c'est l'information qu'on balaie verticalement en cherchant
+     « c'était quand, déjà », et la date du groupe est déjà portée par le séparateur. */
+  &__heure {
+    margin-left: auto;
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__champs {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* Dans le DÉTAIL, les noms sont alignés sur une colonne souple : on compare alors des valeurs
+     entre elles, et un alignement aide. Sur la ligne repliée, au contraire, le nom colle à sa
+     valeur pour se lire d'une traite. */
+  &__champ {
+    display: grid;
+    grid-template-columns: minmax(110px, max-content) 1fr;
+    align-items: baseline;
+    gap: 6px 10px;
+    font-family: $font-base;
+    font-size: 13px;
+  }
+
+  /* Pas de colonne fixe : le nom se termine par un deux-points et la valeur suit. La ligne se
+     lit d'une traite et ne laisse pas de vide quand le libellé est court. */
+  &__champ-nom {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+
+    &::after {
+      content: ' :';
+    }
+  }
+
+  &__valeurs {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* L'ancienne valeur est barrée et pâle, la nouvelle pleine : on lit le sens du changement sans
+     avoir à comparer deux textes de même poids. */
+  /* Dans un conteneur flex, une boîte ne rétrécit pas sous sa taille de contenu sans min-width
+     à zéro : sans lui, la coupure ne se déclenche jamais et c'est le parent qui clipe, sans
+     points de suspension. */
+  &__avant {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    // Coupée plutôt que renvoyée à la ligne : le texte entier est en infobulle.
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__fleche {
+    color: var(--color-text-muted);
+  }
+
+  &__apres {
+    color: var(--color-text);
+    font-weight: 500;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  // Un secret modifié : la mention remplace les deux valeurs, elle ne les accompagne pas.
+  &__secret {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  &__plus {
+    display: flex;
+    justify-content: center;
+    padding-top: $space-xs;
+  }
+
+  /* SUR MOBILE, le nom du champ passe AU-DESSUS de sa valeur. En deux colonnes, la valeur se
+     retrouve sur quarante pixels et se coupe aussitôt : la comparaison avant/après, qui est tout
+     l'intérêt du détail, devient illisible. */
+  @media (max-width: $breakpoint-mobile) {
+    max-height: 72vh;
+
+    &__champ {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    &__champ-nom {
+      font-size: 12px;
+    }
+
+    // Les valeurs peuvent alors prendre toute la largeur, et donc se lire.
+    &__avant {
+      max-width: none;
+    }
+  }
+}

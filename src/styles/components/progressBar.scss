@@ -1,0 +1,157 @@
+@use '../../assets/config/global' as *;
+@use 'sass:color';
+
+/* ==========================================
+   Barre d'avancement du design system.
+   Trois épaisseurs : sous un chiffre de ligne (xs), dans un tableau (sm), dans un encart (md).
+   ========================================== */
+
+.progress-bar {
+  display: block;
+  width: 100%;
+  border-radius: $radius-pill;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+/* Fine, sous un chiffre de ligne : elle situe sans voler la vedette au chiffre. */
+.progress-bar--xs {
+  height: 5px;
+}
+
+.progress-bar--sm {
+  height: 6px;
+}
+
+.progress-bar--md {
+  height: 8px;
+}
+
+.progress-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: $radius-pill;
+  /* La teinte d'une barre d'états passe par une variable (voir plus bas) ; sans elle, la part
+     garde la couleur primaire, comme toujours. */
+  background: var(--progress-teinte, var(--color-primary));
+  transition: width 0.2s ease;
+}
+
+/* ==========================================
+   Barre d'états : une teinte de statut, ou plusieurs parts à la suite.
+   ========================================== */
+/* Le creux est plus clair que celui d'une barre d'avancement : c'est celui des jauges de la
+   rangée d'indicateurs, posées sur le même écran que les barres d'états. */
+.progress-bar--etats {
+  display: flex;
+  /* Une part unique n'est pas rognée par le creux : son propre arrondi dessine sa fin. Seule la
+     barre d'un seul tenant, plus bas, rogne ses parts. */
+  overflow: visible;
+  background: var(--color-grayLight);
+
+  /* Une part non nulle reste VISIBLE même infime : à deux éléments sur mille, le segment
+     disparaîtrait, et « presque rien » se lirait comme « rien ». */
+  .progress-bar__fill {
+    min-width: 3px;
+  }
+}
+
+/* Les teintes passent par une variable, que lit la seule règle de fond de la part (plus haut). */
+/* Le vert de la marque, celui des chiffres de la rangée d'indicateurs (statCard.scss). */
+.progress-bar__fill--accent {
+  --progress-teinte: var(--color-primary);
+}
+
+/* Le vert des pastilles de succès : réservé à ce qui est validé, pour qu'une barre et une
+   pastille de même teinte disent la même chose. */
+.progress-bar__fill--success {
+  --progress-teinte: var(--color-statusSuccess);
+}
+
+/* La teinte du texte : une quantité qui n'est ni un succès ni une alerte. */
+.progress-bar__fill--primary {
+  --progress-teinte: var(--color-text);
+}
+
+/* Le vert de validation assombri : validé ET mené à son terme. Avec le vert clair ci-dessous,
+   il distingue deux validations voisines sans quitter leur famille. */
+/* Calculée par Sass : color-mix() est inconnu des navigateurs les plus anciens de la cible, et
+   une propriété personnalisée n'a pas de repli. */
+.progress-bar__fill--successDark {
+  --progress-teinte: #{color.mix($color-statusSuccess, $color-encre, 85%)};
+}
+
+/* Le vert clair des pastilles de succès : validé, la suite reste à faire. */
+.progress-bar__fill--successLight {
+  --progress-teinte: var(--color-statusSuccessLight);
+}
+
+.progress-bar__fill--warning {
+  --progress-teinte: var(--color-statusWarningFill);
+}
+
+
+.progress-bar__fill--danger {
+  --progress-teinte: var(--color-statusDanger);
+}
+
+/* Ce qui reste à traiter sans être en défaut : plus marqué que le creux, moins qu'une teinte
+   de statut. */
+.progress-bar__fill--neutral {
+  --progress-teinte: var(--color-gray);
+}
+
+/* ⚠ UNE DURÉE ÉCHUE EST HACHURÉE, ET IMMOBILE. Un gris uni se lirait comme une barre vide ou
+   éteinte ; les hachures disent « fermé », comme sur un plan. Elles ne défilent pas : une rayure
+   animée annonce un traitement EN COURS, l'inverse de ce qu'on veut dire.
+   ⚠ ESPACÉES, DANS UN GRIS ADOUCI : un trait de 2 px tous les 7. À 2 px sur 4 en gris plein,
+   la barre ressortirait plus que les barres colorées qu'elle côtoie ; à 1 px sur 5, le trait
+   serait trop fin. */
+.progress-bar__fill--fini {
+  --progress-hachure: #{rgba($color-statusNeutralLight, 0.7)};
+  --progress-teinte: repeating-linear-gradient(
+    -45deg,
+    var(--progress-hachure) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+/* ⚠ UNE BARRE À PLUSIEURS ÉTATS EST D'UN SEUL TENANT : les couleurs se touchent, et c'est le
+   creux qui arrondit les deux bouts en rognant ce qui dépasse. Les parts, elles, restent
+   carrées : arrondies, elles se découperaient l'une l'autre en petits morceaux. */
+.progress-bar--continue {
+  overflow: hidden;
+}
+
+.progress-bar--continue .progress-bar__fill {
+  border-radius: 0;
+}
+
+/* ÉTAT « EN COURS ». Les rayures défilent sur le FOND, pas sur la part remplie : à zéro pour cent
+   la part remplie n'a aucune largeur, et c'est justement là, au premier lot, que l'attente est la
+   plus longue et qu'une barre immobile laisse croire que rien ne tourne. */
+.progress-bar--en-cours {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba($color-encre, 0.07) 0 8px,
+    rgba($color-encre, 0) 8px 16px
+  );
+  /* 16px de motif sur une diagonale à 45° font 16√2 ≈ 22,6px à l'horizontale. C'est ce pas exact
+     qui fait que la boucle se referme sans saut visible. */
+  background-size: 22.6px 100%;
+  animation: progress-bar-defile 0.9s linear infinite;
+}
+
+@keyframes progress-bar-defile {
+  to {
+    background-position: 22.6px 0;
+  }
+}
+
+/* Le mouvement est un confort, jamais l'information : elle est dans la part remplie et dans le
+   texte à côté. On le coupe donc sans rien perdre. */
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar--en-cours {
+    animation: none;
+  }
+}

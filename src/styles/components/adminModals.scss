@@ -1,0 +1,55 @@
+@use '../../assets/config/global' as *;
+
+/* Les fenêtres de Gestion Admin (créer, modifier, supprimer un administrateur) et leur encart du
+   mot de passe de gestion. Une seule feuille : elles partagent le même formulaire. */
+
+/* ==========================================
+   Formulaire des fenêtres.
+   ========================================== */
+.adm-form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+}
+
+.adm-form__note {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.adm-delete-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* ==========================================
+   Encart « mot de passe de gestion ».
+   ========================================== */
+.adm-gestion {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+  padding: $space-m;
+  border: 1px solid var(--color-border);
+  border-radius: $radius-m;
+  background: var(--color-bg);
+}
+
+.adm-gestion__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-s;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+

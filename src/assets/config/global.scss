@@ -1,0 +1,417 @@
+/* ==========================================
+   Palette « Marché ».
+   Les teintes de la charte, nommées d'après leur couleur. Les feuilles ne les lisent pas pour
+   leur sens : elles passent par les variables de rôle de « :root », plus bas.
+   ========================================== */
+// Vert poireau : l'action principale, ce qui est choisi, le focus.
+$color-poireau: #1F4D3A;
+// Vert poireau foncé : son survol, et le texte posé sur le vert pâle.
+$color-poireauFonce: #163A2B;
+// Vert pâle : le fond d'une sélection, d'une réussite.
+$color-vertPale: #DCEBE1;
+// Encre : le texte, et le fond des infobulles.
+$color-encre: #17241D;
+// Encre douce : le texte atténué (6,6:1 sur le crème).
+$color-encreDouce: #4F5A53;
+// Crème : le fond de l'application.
+$color-creme: #F7F5EF;
+// Filet : les séparateurs.
+$color-filet: #E8E3D8;
+// Sable : les creux, les survols de ligne.
+$color-sable: #EFEBE2;
+// Galet : les traits inertes (piste d'une jauge, case désactivée).
+$color-galet: #C9C4B8;
+// Galet foncé : le contour d'un champ, de la teinte des filets mais lisible (3,6:1 sur le blanc,
+// 3,3:1 sur le crème).
+$color-galetFonce: #8C877B;
+// Potiron : l'accent en aplat, toujours sous un texte encre (7,8:1). Jamais en texte : 1,9:1
+// sur le crème.
+$color-potiron: #F2A541;
+// Tomate : ce qui est refusé ou en défaut (5,5:1 sur le crème).
+$color-tomate: #B8321D;
+// Pêche : le fond d'une erreur.
+$color-peche: #FCE6D9;
+// Blanc pur : les surfaces, et le texte posé sur le vert poireau ou la tomate.
+$color-white: #FFFFFF;
+
+/* ==========================================
+   Palette couleurs notifs.
+   Chaque texte est mesuré sur son fond : 4,5:1 au moins.
+   ========================================== */
+// Succès.
+$color-successBackground: $color-vertPale;
+$color-successText: $color-poireauFonce;
+// Erreur.
+$color-errorBackground: $color-peche;
+$color-errorText: #8F2716;
+// Avertissement.
+$color-warningBackground: #FDEFD6;
+$color-warningText: #7A4A0A;
+// Information.
+$color-infoBackground: #E3EEF5;
+$color-infoText: #1F4A66;
+
+/* ==========================================
+   Palette couleurs de statut.
+   Une couleur, un sens, partout : la pastille, la barre et la jauge d'un même état portent
+   la même famille de teinte.
+   ========================================== */
+// Validé : pastilles, parts de barre et jauges de ce qui est validé.
+$color-statusSuccess: #2D7A4F;
+// Réussi, au fil d'une saisie : champ ou fichier accepté, mot de passe robuste, icône d'une
+// action qui valide. Réservé aux icônes et aux contours (3:1), jamais à un texte.
+$color-success: #3E9A6C;
+// Le vert d'un bouton : celui qui vient de réussir, sous un texte vert poireau (5,8:1).
+$color-successAction: #A9D3BC;
+// En attente, en texte : pastilles « À traiter », « En attente ».
+$color-statusWarning: #9A5B0B;
+// En attente, en aplat : parts de barre et de jauge.
+$color-statusWarningFill: $color-potiron;
+// Refusé, en défaut ou urgent.
+$color-statusDanger: $color-tomate;
+// Versions claires, pour une pastille posée sur le fond encre d'une infobulle.
+$color-statusSuccessLight: #7FD1A1;
+$color-statusDangerLight: #F49A86;
+$color-statusNeutralLight: $color-galet;
+
+
+/* ==========================================
+   Polices.
+   Servies par l'application (assets/fonts, déclarées dans assets/config/polices.scss) : le même
+   rendu sur tous les appareils, sans requête vers un service extérieur.
+   ========================================== */
+// Le texte courant.
+$font-base: 'DM Sans', system-ui, sans-serif;
+// Les titres.
+$font-title: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+// Les mots en italique des titres et les cartes de restaurant.
+$font-serif: Fraunces, Georgia, serif;
+
+/* ==========================================
+   Espacements.
+   ========================================== */
+$space-xs: 4px;
+$space-s: 8px;
+$space-m: 16px;
+$space-l: 24px;
+$space-xl: 32px;
+
+/* ==========================================
+   Rayons de bordure.
+   ========================================== */
+$radius-s: 8px;
+$radius-m: 14px;
+$radius-l: 24px;
+// Les cartes, comme la maquette.
+$radius-xl: 28px;
+// Les boutons et les puces, en pilule.
+$radius-pill: 999px;
+
+/* ==========================================
+   Points de rupture.
+   ========================================== */
+$breakpoint-mobile: 480px;
+$breakpoint-tablet: 768px;
+$breakpoint-laptop: 1024px;
+$breakpoint-desktop: 1440px;
+
+/* ==========================================
+   Coquille de l'application.
+   ========================================== */
+// La largeur de la barre du haut et des pages sur grand écran, comme la maquette.
+$largeur-coquille: 1300px;
+// La barre d'onglets du téléphone, comme la maquette : les pages lui laissent cette place en bas.
+$hauteur-onglets: 76px;
+
+/* ==========================================
+   Champs.
+   ========================================== */
+// La hauteur d'un champ d'une ligne, et de ce qui s'aligne sur lui (bouton « md »).
+$hauteur-champ: 46px;
+
+
+/* ==========================================
+   Variables traduites en variables CSS globales.
+   ========================================== */
+:root {
+  /* Les couleurs de la marque, par rôle. */
+  // L'action principale, ce qui est choisi, le focus.
+  --color-primary: #{$color-poireau};
+  // Son survol, et le texte posé sur « --color-primary-light ».
+  --color-primary-strong: #{$color-poireauFonce};
+  // Le fond d'une sélection.
+  --color-primary-light: #{$color-vertPale};
+  // L'accent en aplat (bouton « accent »), sous un texte « --color-text ».
+  --color-accent: #{$color-potiron};
+  // L'accent en texte : les surtitres de rubrique, le grand chiffre de l'énergie (5,5:1 sur le crème).
+  --color-accent-text: #{$color-tomate};
+
+  /* Palette couleurs notifs. */
+  // Succès.
+  --color-successBackground: #{$color-successBackground};
+  --color-successText: #{$color-successText};
+  // Erreur.
+  --color-errorBackground: #{$color-errorBackground};
+  --color-errorText: #{$color-errorText};
+  // Avertissement.
+  --color-warningBackground: #{$color-warningBackground};
+  --color-warningText: #{$color-warningText};
+  // Information.
+  --color-infoBackground: #{$color-infoBackground};
+  --color-infoText: #{$color-infoText};
+
+  /* Palette couleurs de statut. */
+  --color-statusSuccess: #{$color-statusSuccess};
+  --color-success: #{$color-success};
+  --color-successAction: #{$color-successAction};
+  --color-statusWarning: #{$color-statusWarning};
+  --color-statusWarningFill: #{$color-statusWarningFill};
+  --color-statusDanger: #{$color-statusDanger};
+  // Le fond plein des erreurs : le blanc s'y lit (6:1).
+  --color-errorFill: #{$color-statusDanger};
+  --color-statusSuccessLight: #{$color-statusSuccessLight};
+  --color-statusDangerLight: #{$color-statusDangerLight};
+  --color-statusNeutralLight: #{$color-statusNeutralLight};
+  --color-white: #{$color-white};
+
+  /* Polices. */
+  --font-base: #{$font-base};
+  --font-title: #{$font-title};
+  --font-serif: #{$font-serif};
+
+  /* Espacements. */
+  --space-xs: #{$space-xs};
+  --space-s: #{$space-s};
+  --space-m: #{$space-m};
+  --space-l: #{$space-l};
+  --space-xl: #{$space-xl};
+
+  /* Rayons de bordure. */
+  --radius-s: #{$radius-s};
+  --radius-m: #{$radius-m};
+  --radius-l: #{$radius-l};
+  --radius-xl: #{$radius-xl};
+  --radius-pill: #{$radius-pill};
+
+  /* Points de rupture. */
+  --breakpoint-mobile: #{$breakpoint-mobile};
+  --breakpoint-tablet: #{$breakpoint-tablet};
+  --breakpoint-laptop: #{$breakpoint-laptop};
+  --breakpoint-desktop: #{$breakpoint-desktop};
+
+  /* ==========================================
+     Variables sémantiques.
+     ========================================== */
+  --color-bg: #{$color-creme};
+  --color-surface: #{$color-white};
+  --color-surface-hover: #{$color-sable};
+  --color-text: #{$color-encre};
+  --color-text-muted: #{$color-encreDouce};
+  --color-border: #{$color-filet};
+  --color-shadow: #{rgba($color-encre, 0.06)};
+  /* Le contour d'un champ, d'une case, d'un interrupteur éteint : 3:1 au moins sur le blanc
+     comme sur le crème (WCAG 1.4.11). `--color-border` reste aux séparateurs, qui n'ont pas cette
+     exigence. */
+  --color-input-border: #{$color-galetFonce};
+  --color-input-bg: #{$color-white};
+  --color-grayLight: #{$color-sable};
+  --color-gray: #{$color-galet};
+  --color-login-card: #{$color-white};
+}
+
+p{
+   margin: 0;
+   font-family: var(--font-base);
+}
+
+h3, h2, h1{
+   margin: 0;
+   font-family: var(--font-title);
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ==========================================
+   BLOCS PARTAGÉS.
+
+   Les blocs que les écrans portent à l'identique : la coquille d'une page, l'encadré blanc d'une
+   carte, le grand titre d'une page, le titre d'une section et l'en-tête d'une fiche de détail.
+   Une seule définition, pour que les écrans ne divergent pas. Le lien « Retour » n'en fait pas
+   partie : il vit dans le composant FilAriane, qui lit le retrait et l'intervalle de la coquille
+   ci-dessous.
+
+   ⚠ CE SONT DES NOYAUX, PAS DES MOULES. Chaque écran garde ce qui lui est propre après
+   l'inclusion : une largeur maximale, un retrait différent, un intervalle à lui. N'y remonter
+   que ce qui est vrai pour TOUS, sans quoi un écran se mettrait à suivre une règle qui ne le
+   concerne pas.
+
+   Chaque feuille SCSS reprend ce fichier (« @use '…/global' as * ») : les mixins y sont
+   disponibles sans autre import. Les feuilles .css n'y ont pas accès.
+   ========================================== */
+
+/* La coquille d'une page : son retrait, sa colonne, son intervalle, et le resserrement
+   sur tablette. Ce qui varie par écran, et reste à sa charge : largeur maximale, hauteur,
+   police propre. */
+@mixin coquille-page {
+  padding: $space-xl;
+  display: flex;
+  flex-direction: column;
+  gap: $space-l;
+  width: 100%;
+  box-sizing: border-box;
+  // Le retrait du haut et l'intervalle, lus par ce qui s'y loge : la frise des pages précédentes.
+  --coquille-retrait: #{$space-xl};
+  --coquille-intervalle: #{$space-l};
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-l $space-m;
+    --coquille-retrait: #{$space-l};
+  }
+}
+
+/* L'encadré blanc d'une carte, posé à plat sur le crème, sans ombre ni bordure, comme la
+   maquette. Le retrait et l'intervalle restent à la charge de l'appelante : ce sont eux qui
+   varient d'un écran à l'autre, et les remonter ici forcerait toutes les cartes à partager une
+   valeur qu'aucune d'elles n'a choisie. */
+@mixin carte {
+  background: var(--color-surface);
+  border-radius: $radius-xl;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: $breakpoint-tablet) {
+    border-radius: $radius-l;
+  }
+}
+
+/* Le grand titre d'une page : très gras et serré, avec un mot en italique dans la police à
+   empattements (« Mes <em>recettes</em> » de la maquette). */
+@mixin titre-de-page {
+  font-family: $font-title;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+  margin: 0;
+
+  em {
+    font-family: $font-serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: $breakpoint-tablet) {
+    font-size: 30px;
+  }
+}
+
+/* Le titre d'une section, à l'intérieur d'une carte (« Ingrédients », « Préparation » de la
+   maquette). */
+@mixin titre-de-section {
+  font-family: $font-title;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  margin: 0;
+
+  @media (max-width: $breakpoint-tablet) {
+    font-size: 20px;
+  }
+}
+
+/* Le surtitre d'une rubrique : petites capitales espacées, en tomate (« FRUITS & LÉGUMES » de la
+   maquette). */
+@mixin surtitre {
+  font-family: $font-base;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+  margin: 0;
+}
+
+/* Le cadre d'un champ (Input, Select, NumberInput, ReadOnlyField) : une pilule claire, cernée d'un
+   contour lisible (--color-input-border). Le rayon de 24 px fait une pilule à la hauteur d'un
+   champ, et un angle doux quand une valeur en lecture se replie sur deux lignes. Les états
+   restent à chaque composant, qui les nomme à sa façon ; leur contour passe par
+   « contour-de-champ ». */
+@mixin cadre-de-champ {
+  width: 100%;
+  min-height: $hauteur-champ;
+  padding: 0 $space-m;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: $radius-l;
+  font-family: $font-base;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Le contour d'un champ dans un état (focus, erreur, réussite) : la bordure et un anneau d'un
+   pixel, soit un trait de deux pixels qui ne décale pas la saisie. */
+@mixin contour-de-champ($couleur) {
+  border-color: $couleur;
+  box-shadow: 0 0 0 1px $couleur;
+}
+
+/* L'en-tête d'une fiche de détail : le titre et ses méta à gauche, les actions à droite,
+   qui passent à la ligne ensemble quand la place manque. */
+@mixin entete-de-fiche {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-l;
+  flex-wrap: wrap;
+}
+
+/* Rangée d'indicateurs (StatCard) : quatre colonnes séparées par un filet, deux sous l'ordinateur
+   portable, une sous la tablette. GRILLE et non flex : des colonnes d'égale largeur gardent les
+   chiffres alignés, là où « flex: 1 » les laisserait s'écarter selon la longueur de chacun.
+   ⚠ LE FILET EST PORTÉ PAR LE VOISIN DE DROITE, jamais par le conteneur : il doit disparaître en
+   tête de chaque rangée, sinon il pend dans le vide au repli. D'où un sélecteur par point de
+   rupture plutôt qu'une règle unique.
+   $colonnes : la grille des quatre colonnes, à élargir pour un indicateur au chiffre long. */
+@mixin rangee-de-stats($colonnes: repeat(4, 1fr)) {
+  display: grid;
+  grid-template-columns: $colonnes;
+  gap: $space-l;
+
+  > * + * {
+    padding-left: $space-l;
+    border-left: 1px solid var(--color-border);
+  }
+
+  // Deux colonnes : la troisième carte ouvre une nouvelle rangée et perd son filet.
+  @media (max-width: $breakpoint-laptop) {
+    grid-template-columns: repeat(2, 1fr);
+
+    > *:nth-child(odd) {
+      padding-left: 0;
+      border-left: none;
+    }
+  }
+
+  // Une colonne : plus aucun filet vertical, les cartes se suivent simplement.
+  @media (max-width: $breakpoint-tablet) {
+    grid-template-columns: 1fr;
+
+    > * {
+      padding-left: 0;
+      border-left: none;
+    }
+  }
+}

@@ -1,0 +1,37 @@
+@use '../../assets/config/global' as *;
+
+/* Points de chargement inline (composant LoadingDots) : trois ronds qui ondulent.
+   Classe dédiée ui-dots, distincte du .loading-dots des écrans de chargement
+   (loadingScreen.scss) : sur la même classe, les deux se cumuleraient.
+   La couleur passe par currentColor : le parent peut la teinter, sinon le gris atténué. */
+.ui-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+  color: var(--color-text-muted);
+}
+
+.ui-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: currentColor;
+  animation: ui-dots-vague 1.2s ease-in-out infinite;
+}
+
+.ui-dots span:nth-child(2) { animation-delay: 0.18s; }
+.ui-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes ui-dots-vague {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30%           { opacity: 1;    transform: translateY(-3px); }
+}
+
+/* Animations réduites : les trois points restent visibles, immobiles. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-dots span {
+    animation: none;
+    opacity: 0.8;
+  }
+}

@@ -1,0 +1,19 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   L'avatar du compte, déclencheur de son menu : les initiales sur l'aplat potiron, comme la
+   maquette, en texte encre (7,8:1).
+   ========================================== */
+.menu-du-compte__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-family: $font-base;
+  font-size: 15px;
+  font-weight: 800;
+}

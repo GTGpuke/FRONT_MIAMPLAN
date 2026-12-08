@@ -1,0 +1,17 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Étoile « modifications non enregistrées » (à côté d'un titre de section).
+   ========================================== */
+.unsaved-star {
+  display: inline-block;
+  margin-left: $space-xs;
+  font-family: $font-base;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-statusDanger);
+  cursor: help;
+  /* Aligne l'astérisque sur la hauteur du texte du titre (le glyphe * est haut perché). */
+  vertical-align: -2px;
+}

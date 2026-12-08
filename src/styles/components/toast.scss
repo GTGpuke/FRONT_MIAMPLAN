@@ -1,0 +1,105 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur fixe en haut de l'écran.
+   ========================================== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+/* ==========================================
+   Toast individuel.
+   ========================================== */
+.toast {
+  pointer-events: all;
+  position: relative;
+  overflow: hidden;
+  animation: toast-enter 0.25s ease forwards;
+}
+
+.toast--leaving {
+  animation: toast-leave 0.2s ease forwards;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
+/* ==========================================
+   Compteur d'occurrences (x2, x3…) : le même toast poussé à nouveau ne s'empile pas.
+   La pastille prend la couleur du texte de la variante.
+   ========================================== */
+.toast__count {
+  flex-shrink: 0;
+  padding: 2px var(--space-s);
+  border-radius: $radius-pill;
+  background: rgba($color-encre, 0.1);
+  /* color-mix() n'existe qu'à partir de Chrome 111, Firefox 113 et Safari 16.2, après la cible du
+     build : la déclaration qui précède est la teinte de repli des navigateurs plus anciens. */
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  font-family: var(--font-base);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  animation: toast-count-bump 0.25s ease;
+}
+
+@keyframes toast-count-bump {
+  from { transform: scale(1.35); }
+  to   { transform: scale(1); }
+}
+
+/* ==========================================
+   Barre de progression (durée restante).
+   ========================================== */
+.toast__progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 0 0 10px 10px;
+  background: rgba($color-white, 0.4);
+  animation: toast-progress linear forwards;
+}
+
+/* Variantes à fond CLAIR (surface) : la barre blanche par défaut y serait invisible. */
+.alert--info .toast__progress,
+.alert--caution .toast__progress,
+.alert--progress .toast__progress {
+  background: rgba($color-encre, 0.15);
+  // Teinte de repli avant color-mix(), inconnu des navigateurs les plus anciens de la cible.
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+
+@keyframes toast-progress {
+  from { width: 100%; }
+  to   { width: 0%; }
+}

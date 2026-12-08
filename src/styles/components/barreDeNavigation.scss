@@ -1,0 +1,140 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   La barre du haut : le logotype à gauche, les onglets au centre, le compte à droite. Elle a la
+   largeur des pages, pour que leurs bords s'alignent (layout.scss).
+   ========================================== */
+.barre-nav {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $largeur-coquille;
+  margin: 0 auto;
+  padding: $space-l $space-xl 0;
+  display: flex;
+  align-items: center;
+  gap: $space-l;
+  font-family: $font-base;
+}
+
+.barre-nav__logo {
+  display: flex;
+  flex-shrink: 0;
+
+  img {
+    display: block;
+    height: 30px;
+    width: auto;
+  }
+}
+
+/* ==========================================
+   Les onglets, en pilules sur un fond blanc arrondi.
+   ========================================== */
+.barre-nav__onglets {
+  display: flex;
+  gap: $space-xs;
+  margin: 0 auto;
+  padding: $space-xs;
+  border-radius: $radius-pill;
+  background: var(--color-surface);
+}
+
+.barre-nav__onglet {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 $space-m;
+  border-radius: $radius-pill;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+
+  &.active {
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 700;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// L'icône ne sert qu'aux onglets du bas, sur tablette et téléphone.
+.barre-nav__icone {
+  display: none;
+}
+
+/* ==========================================
+   Tablette et téléphone : le logotype et le compte restent en haut, les onglets descendent en
+   bas de l'écran, chacun avec son icône au-dessus de son libellé. Les pages leur laissent la
+   place (layout.scss).
+   ========================================== */
+@media (max-width: $breakpoint-laptop) {
+  .barre-nav {
+    justify-content: space-between;
+    padding: $space-m $space-m 0;
+  }
+
+  .barre-nav__logo img {
+    height: 26px;
+  }
+
+  .barre-nav__onglets {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    box-sizing: border-box;
+    height: $hauteur-onglets;
+    margin: 0;
+    padding: 0 $space-s;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  // Une zone à toucher d'au moins 44 px de côté.
+  .barre-nav__onglet {
+    flex-direction: column;
+    justify-content: center;
+    gap: $space-xs;
+    height: auto;
+    min-width: 56px;
+    min-height: 44px;
+    padding: $space-xs $space-s;
+    border-radius: $radius-s;
+    font-size: 11px;
+
+    &:hover {
+      background: none;
+    }
+
+    &.active {
+      background: none;
+      color: var(--color-primary);
+    }
+  }
+
+  .barre-nav__icone {
+    display: block;
+
+    svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+    }
+  }
+}

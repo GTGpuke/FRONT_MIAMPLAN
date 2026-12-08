@@ -1,0 +1,111 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: middle;
+}
+
+.checkbox--disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* ==========================================
+   Input masqué (accessibilité).
+   ========================================== */
+.checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================
+   Boîte visuelle.
+   ========================================== */
+.checkbox__box {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Coche. */
+.checkbox__box::after {
+  content: "";
+  display: none;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid var(--color-white);
+  border-bottom: 2px solid var(--color-white);
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* ==========================================
+   État coché.
+   ========================================== */
+.checkbox--checked .checkbox__box {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.checkbox--checked .checkbox__box::after {
+  display: block;
+}
+
+/* ==========================================
+   État indéterminé (tiret).
+   ========================================== */
+.checkbox--indeterminate .checkbox__box {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.checkbox--indeterminate .checkbox__box::after {
+  display: block;
+  width: 8px;
+  height: 0;
+  border-right: none;
+  border-bottom: 2px solid var(--color-white);
+  transform: none;
+}
+
+/* ==========================================
+   Survol (non désactivé).
+   ========================================== */
+.checkbox:not(.checkbox--disabled):not(.checkbox--checked):hover .checkbox__box {
+  border-color: var(--color-primary);
+}
+
+/* ==========================================
+   Focus clavier.
+   ========================================== */
+.checkbox__input:focus-visible ~ .checkbox__box {
+  box-shadow: 0 0 0 3px rgba($color-poireau, 0.1);
+  border-color: var(--color-primary);
+}
+
+/* ==========================================
+   Label.
+   ========================================== */
+.checkbox__label {
+  font-family: var(--font-base);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text);
+}

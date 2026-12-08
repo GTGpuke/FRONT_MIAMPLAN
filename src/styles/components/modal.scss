@@ -1,0 +1,186 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Fond de la modale.
+   ========================================== */
+/* La fenêtre se centre par ses marges (.modal-container), pas par le fond : plus haute que
+   l'écran, elle commence en haut et défile en entier. Un « align-items: center » rejetterait son
+   haut au-dessus de l'écran, hors d'atteinte du défilement. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba($color-encre, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-m);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Au-dessus des onglets fixés en bas sur tablette et téléphone (100) : sinon ils resteraient
+     PAR-DESSUS le fond de la modale. Reste sous les surcouches d'état et les toasts. */
+  z-index: 1100;
+  animation: modal-backdrop-in 0.2s ease forwards;
+}
+
+.modal-backdrop--leaving {
+  animation: modal-backdrop-out 0.2s ease forwards;
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modal-backdrop-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ==========================================
+   Fenêtre de la modale.
+   ========================================== */
+.modal-container {
+  background: var(--color-surface);
+  border-radius: $radius-xl;
+  padding: var(--space-xl);
+  max-width: 480px;
+  width: 100%;
+  min-width: 0;
+  // Centrée quand il reste de la place, collée en haut quand il n'en reste pas (.modal-backdrop).
+  margin-block: auto;
+  box-sizing: border-box;
+  box-shadow: 0 10px 40px rgba($color-encre, 0.2);
+  animation: modal-container-in 0.22s ease forwards;
+
+  /* Cible du focus PROGRAMMATIQUE (tabIndex -1) : jamais atteinte à la tabulation, son
+     anneau natif (que le navigateur raffiche au retour sur la fenêtre) n'informe personne.
+     Les éléments focalisables à l'intérieur gardent le leur. */
+  &:focus {
+    outline: none;
+  }
+}
+
+@media (max-width: $breakpoint-mobile) {
+  .modal-container {
+    border-radius: $radius-l;
+    padding: var(--space-l);
+  }
+}
+
+.modal-container--leaving {
+  animation: modal-container-out 0.18s ease forwards;
+}
+
+.modal-container--wide {
+  max-width: 900px;
+
+  @media (max-width: 960px) {
+    max-width: 100%;
+  }
+}
+
+.modal-container--medium {
+  max-width: 640px;
+
+  @media (max-width: 700px) {
+    max-width: 100%;
+  }
+}
+
+@keyframes modal-container-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes modal-container-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
+/* ==========================================
+   En-tête.
+   ========================================== */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-bottom: var(--space-m);
+  min-width: 0;
+}
+
+// Le titre d'une section de la maquette, un cran plus petit.
+.modal-title {
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   Bouton de fermeture : le rond crème des boutons d'icône de la maquette.
+   ========================================== */
+.modal-close-button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-bg);
+  border-radius: $radius-pill;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+  padding: 0;
+  margin-left: auto;
+}
+
+.modal-close-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.modal-close-button:hover {
+  background: var(--color-grayLight);
+  color: var(--color-text);
+}
+
+/* ==========================================
+   Corps.
+   ========================================== */
+.modal-body {
+  font-family: var(--font-base);
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+/* ==========================================
+   Zone d'actions.
+   ========================================== */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--color-border);
+}

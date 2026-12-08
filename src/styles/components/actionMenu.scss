@@ -1,0 +1,154 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Menu d'actions « ⋮ » (kebab) réutilisable.
+   Déclencheur dans la ligne, menu rendu en portal (position fixe).
+   ========================================== */
+.action-menu {
+  display: inline-flex;
+}
+
+/* Déclencheur — icône seule. */
+.action-menu__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+
+  /* Variante AVEC libellé (texte + chevron) : bouton compact de barre d'outils. */
+  &--labeled {
+    width: auto;
+    height: 32px;
+    gap: 6px;
+    padding: 0 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-family: $font-base;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Variante au contenu libre (l'avatar du compte) : ce contenu porte sa forme et sa taille. */
+  &--custom {
+    width: auto;
+    height: auto;
+    border-radius: $radius-pill;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover,
+  &--open {
+    background: var(--color-grayLight);
+    color: var(--color-text);
+  }
+}
+
+/* Menu déroulant (portal → document.body). */
+.action-menu__menu {
+  z-index: 300;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  box-shadow: 0 6px 20px var(--color-shadow);
+  padding: $space-xs;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 210px;
+  max-width: min(260px, calc(100vw - 16px));
+  animation: action-menu-pop 0.12s ease forwards;
+}
+
+@keyframes action-menu-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.action-menu__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.action-menu__item {
+  display: flex;
+  align-items: center;
+  gap: $space-s;
+  width: 100%;
+  padding: $space-s 10px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  text-align: left;
+  font-family: $font-base;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  transition: background 0.12s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--color-grayLight);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Action destructive (Supprimer). */
+  &--danger {
+    color: var(--color-errorText);
+  }
+}
+
+.action-menu__icon {
+  display: inline-flex;
+  align-items: center;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Teintes d'icône. Posées ICI, sur l'icône seule, et jamais sur l'entrée : le libellé garde sa
+     couleur de lecture et le survol reste le fond gris commun, puisqu'il ne joue que sur
+     « background ».
+
+     ⚠ PAS LES JETONS « --color-…Text » de la palette de notifications (succès, avertissement,
+     erreur) : ils sont prévus pour un FOND pastel clair, pas pour un trait sur une surface. Le
+     vert est celui d'une saisie réussie, l'ambre et le rouge ceux des pastilles d'attente et de
+     danger. */
+  &--success { color: var(--color-success); }
+  &--warning { color: var(--color-statusWarning); }
+  &--danger { color: var(--color-statusDanger); }
+
+  /* L'action ordinaire prend la couleur principale, celle des étapes franchies d'un fil de
+     progression : la seule teinte du projet qui marque sans rien signaler. */
+  &--accent { color: var(--color-primary); }
+}
+
+.action-menu__sep {
+  height: 1px;
+  background: var(--color-border);
+  margin: $space-xs 2px;
+}

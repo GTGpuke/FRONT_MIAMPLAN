@@ -1,0 +1,134 @@
+@use '../assets/config/global' as *;
+
+/* ==========================================
+   Racine : « clip » et non « hidden », qui ferait de la page un conteneur de défilement et
+   perturberait scrollIntoView.
+   ========================================== */
+html, body {
+  overflow: clip;
+}
+
+/* ==========================================
+   Coquille de l'application : la zone qui défile, avec la barre de navigation en tête
+   (components/navigation/BarreDeNavigation.tsx) puis la page. « dvh » mesure l'écran visible,
+   barre d'adresse du téléphone déduite : sans lui, le bas de la page passerait sous cette barre.
+   « vh » le précède pour Chrome 107, de la cible du build (vite.config.ts), qui l'ignore.
+   ========================================== */
+.app-content {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--color-bg);
+}
+
+/* La page, à la largeur de la barre du haut : leurs bords s'alignent. Elle prend toute la hauteur
+   que la barre lui laisse : une page courte peut s'y centrer (status/ErrorPage.scss). */
+.app-main {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: $largeur-coquille;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   En-tête de page partagé (components/layout/PageHeader.tsx) : le surtitre et le grand titre à
+   gauche, la recherche et les boutons à droite, posés sur le fond comme dans la maquette. Les
+   actions passent sous le titre quand la place manque, et s'y étirent.
+   ========================================== */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-m $space-l;
+  flex-wrap: wrap;
+}
+
+/* Le surtitre suit le titre dans le code, pour qu'un lecteur d'écran lise le titre d'abord, et le
+   précède à l'écran. */
+.page-header__texte {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: $space-xs;
+  min-width: 0;
+}
+
+.page-header__title {
+  @include titre-de-page;
+  overflow-wrap: anywhere;
+}
+
+// Une ligne réservée même vide : le titre ne saute pas quand le compte arrive.
+.page-header__surtitre {
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-s $space-m;
+  flex: 1 1 320px;
+  max-width: 620px;
+  margin-left: auto;
+}
+
+// La recherche prend la place que les boutons lui laissent.
+.page-header__actions > .field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+@media (max-width: $breakpoint-tablet) {
+  .page-header__actions {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+// Sur un téléphone, la recherche prend sa ligne, les boutons passent dessous.
+@media (max-width: $breakpoint-mobile) {
+  .page-header__actions {
+    flex-wrap: wrap;
+  }
+
+  .page-header__actions > .field {
+    flex-basis: 100%;
+  }
+}
+
+/* ==========================================
+   Largeurs d'écran.
+   ========================================== */
+@media (max-width: $breakpoint-laptop) {
+  // La place des onglets fixés en bas : la fin d'une page ne passe jamais dessous.
+  .app-main {
+    padding-bottom: $hauteur-onglets;
+  }
+}
+
+/* ==========================================
+   Mouvement réduit (WCAG 2.3.3).
+   Qui a demandé à son système de réduire les animations ne doit en voir aucune : modales,
+   toasts, menus, chargements. La règle vaut pour toute l'application, d'où, par exception, le
+   sélecteur universel et « !important » : la préférence de la personne prime sur le style de
+   chaque composant. Une durée presque nulle, et non « none » : l'événement animationstart part
+   toujours, et le repérage du remplissage automatique des champs s'en sert (field.scss).
+   ========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

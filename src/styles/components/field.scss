@@ -1,0 +1,223 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur du champ.
+   ========================================== */
+.field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   Zone de contrôle (label + input/trigger).
+   ========================================== */
+.field__control {
+  position: relative;
+}
+
+/* ==========================================
+   Libellé, au-dessus du cadre, comme les formulaires de la maquette.
+   ========================================== */
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-text-muted);
+  transition: color 0.18s ease;
+}
+
+.field--focused .field__label {
+  color: var(--color-primary);
+}
+
+.field--error .field__label,
+.field--error.field--focused .field__label {
+  color: var(--color-statusDanger);
+}
+
+/* Un texte de réussite prend le vert de statut : le vert vif, 3,3:1 sur blanc, reste aux filets
+   et aux icônes. */
+.field--success .field__label,
+.field--success.field--focused .field__label {
+  color: var(--color-statusSuccess);
+}
+
+.field--disabled .field__label {
+  color: var(--color-gray);
+}
+
+/* ==========================================
+   Élément de saisie (input), dans son cadre.
+   ========================================== */
+.field__input {
+  @include cadre-de-champ;
+}
+
+.field__input::placeholder {
+  color: transparent;
+}
+
+.field--focused .field__input {
+  @include contour-de-champ(var(--color-primary));
+}
+
+.field--error .field__input {
+  @include contour-de-champ(var(--color-statusDanger));
+}
+
+.field--success .field__input {
+  @include contour-de-champ(var(--color-success));
+}
+
+.field--disabled .field__input {
+  color: var(--color-gray);
+  background: var(--color-grayLight);
+  border-color: var(--color-grayLight);
+  cursor: default;
+}
+
+/* ==========================================
+   Bouton « afficher / masquer le mot de passe ».
+   ========================================== */
+.field--revealable .field__input {
+  padding-right: 44px;
+}
+
+// Centré dans la hauteur du cadre : le bouton et le champ ont le même bas.
+.field__reveal {
+  position: absolute;
+  right: 10px;
+  bottom: ($hauteur-champ - 28px) * 0.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: color 0.15s ease;
+}
+
+.field__reveal:hover {
+  color: var(--color-text);
+}
+
+.field__reveal svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ==========================================
+   Messages d'état.
+   ========================================== */
+.field__message {
+  min-height: 18px;
+  margin-top: var(--space-xs);
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 500;
+  color: transparent;
+}
+
+.field__message--error {
+  color: var(--color-statusDanger);
+}
+
+.field__message--warning {
+  color: var(--color-statusWarning);
+}
+
+.field__message--success {
+  color: var(--color-statusSuccess);
+}
+
+/* Phrase d'aide : atténuée, remplacée par une erreur au besoin. */
+.field__message--hint {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* ==========================================
+   Champ en lecture seule (ReadOnlyField) : la valeur occupe le cadre exact de la saisie, sur le
+   fond crème et sans contour, pour dire « non éditable » sans décaler d'un pixel le passage en
+   édition (la bordure reste, transparente).
+   ========================================== */
+.field__input--readonly {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  // Une valeur repliée garde de l'air au-dessus et au-dessous ; une ligne reste à 46 px.
+  padding-block: 11px;
+  background: var(--color-bg);
+  border-color: transparent;
+  font-weight: 600;
+  /* Un commentaire long se replie au lieu de déborder ; les valeurs restent entières. */
+  flex-wrap: wrap;
+  word-break: break-word;
+}
+
+/* ==========================================
+   Pré-remplissage navigateur (mot de passe enregistré) : deux animations VIDES servent de
+   signal — la pseudo-classe d'auto-remplissage les déclenche au remplissage et à l'effacement,
+   le composant les écoute (animationstart) pour poser field--filled sans onChange.
+
+   DURÉE EXPLICITE, indispensable : sans elle la durée vaut 0s et le déclenchement de
+   l'événement n'est pas garanti — le signal serait muet, donc le correctif inopérant.
+
+   Règles DÉDOUBLÉES et jamais groupées : `:autofill` est la forme standard (Chrome 94+,
+   Firefox 86+, Safari 15+), `:-webkit-autofill` couvre les versions antérieures. Un sélecteur
+   inconnu invalide TOUTE la règle qui le contient : les grouper priverait du signal les
+   navigateurs qui n'en connaissent qu'une.
+
+   Restreintes aux <input> : la classe .field__input est aussi portée par le <div> de
+   ReadOnlyField et par le <textarea>, qui ne peuvent pas être auto-remplis et n'écoutent
+   rien — les viser ne ferait que déclencher des animations inutiles.
+   ========================================== */
+@keyframes field-autofill-detecte {
+  from {
+  }
+}
+
+@keyframes field-autofill-efface {
+  from {
+  }
+}
+
+input.field__input:-webkit-autofill {
+  animation-name: field-autofill-detecte;
+  animation-duration: 1ms;
+}
+
+input.field__input:autofill {
+  animation-name: field-autofill-detecte;
+  animation-duration: 1ms;
+}
+
+input.field__input:not(:-webkit-autofill) {
+  animation-name: field-autofill-efface;
+  animation-duration: 1ms;
+}
+
+input.field__input:not(:autofill) {
+  animation-name: field-autofill-efface;
+  animation-duration: 1ms;
+}
+
+/* Le fond forcé de l'autofill peindrait par-dessus le bouton œil : il est remis au premier plan.
+   Deux règles, pour la même raison que ci-dessus (un sélecteur inconnu invaliderait la règle
+   entière). */
+input.field__input:-webkit-autofill ~ .field__reveal {
+  z-index: 1;
+}
+
+input.field__input:autofill ~ .field__reveal {
+  z-index: 1;
+}

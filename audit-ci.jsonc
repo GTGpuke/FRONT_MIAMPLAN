@@ -1,0 +1,13 @@
+{
+  // Porte d'audit de sécurité de la CI (audit-ci) : échoue sur toute vulnérabilité « high » ou
+  // « critical » des dépendances de production. Une advisory listée dans "allowlist" est tolérée :
+  // chacune se justifie ici, avec la condition de son retrait, et se retire dès qu'un correctif
+  // amont compatible existe.
+  //
+  // LISTE VIDE, et c'est un état à défendre : une tolérance qui survit à son correctif masque la
+  // suivante.
+  "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
+  "high": true,
+  "skip-dev": true,
+  "allowlist": []
+}

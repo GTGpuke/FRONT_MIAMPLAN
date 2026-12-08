@@ -1,0 +1,185 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Carte d'indicateur (src/components/ui/StatCard.tsx).
+   ========================================== */
+
+/* ⚠ LA BANDE DES BARRES EST COMMUNE À LA JAUGE ET À LA FRISE, et c'est elle qui tient la rangée
+   droite. Sans elle, les deux commenceraient au même endroit sous le chiffre et descendraient de
+   hauteurs différentes : la barre d'une carte à jauge tomberait douze pixels plus haut que celle
+   de sa voisine à frise, et les quatre indicateurs partiraient en escalier. Les deux s'alignent
+   sur le BAS de la bande, jamais sur son haut. */
+$bande-barres: 20px;
+$hauteur-jauge: 8px;
+$avant-bande: 4px;
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Descend sous la largeur de son contenu : sans cela, un grand chiffre empêche la rangée de
+     se replier et pousse la carte hors de son conteneur. */
+  min-width: 0;
+}
+
+/* ⚠ LIBELLÉ DANS LA COULEUR DU TEXTE ET EN GRAS. En gris pour céder le pas au chiffre, il
+   céderait trop, et la rangée perdrait ses repères. La hiérarchie se joue sur la TAILLE, 13
+   contre 30 px, pas sur la teinte. */
+.stat-card__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: $font-base;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+
+  /* ⚠ LE MARQUEUR D'INFOBULLE EST RÉDUIT ICI, ET SEULEMENT ICI. Les 20 px du composant sont
+     calibrés pour des titres et des en-têtes de tableau ; posés contre un libellé de 13 px, ils
+     pèseraient autant que le mot qu'ils accompagnent. Réduction locale plutôt que générale : le
+     marqueur sert partout ailleurs dans l'application, à des échelles qui lui vont. */
+  .tooltip-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* Le chiffre et sa précision partagent la LIGNE DE BASE : alignés par le haut ou centrés, la
+   petite mention flotte au milieu du grand chiffre sans se rattacher à rien. Ils passent sur
+   deux lignes quand la colonne est trop étroite pour les deux, plutôt que de déborder sur la
+   carte voisine. */
+.stat-card__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-s;
+  min-width: 0;
+}
+
+.stat-card__value {
+  font-family: $font-title;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  /* LE VERT DE LA MARQUE. C'est lui qui donne son air à cette rangée. */
+  color: var(--color-primary-strong);
+}
+
+.stat-card__annotation {
+  font-family: $font-base;
+  /* SECONDAIRE, et nettement : à 13 px gras, la précision rivaliserait avec le chiffre qu'elle
+     accompagne. Elle le commente, elle ne le concurrence pas. */
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  /* Mêmes teintes que les pastilles, prises dans la palette de statut de global.scss, pour
+     qu'une couleur garde ici le sens qu'elle a partout ailleurs. */
+  &--neutral { color: var(--color-text-muted); }
+  &--success { color: var(--color-statusSuccess); }
+  &--warning { color: var(--color-statusWarning); }
+}
+
+/* La jauge. Le creux est le fond, les parts se posent dessus de gauche à droite.
+   ⚠ PAS D'`overflow: hidden` ICI, et c'est ce qui donne son dessin à la rangée : chaque part
+   porte son propre arrondi, et le creux réapparaît dans les intervalles. Rognées par le
+   conteneur, les parts redeviendraient un seul bloc aux angles carrés. */
+.stat-card__gauge {
+  display: flex;
+  gap: 3px;
+  height: $hauteur-jauge;
+  /* Le complément de la bande est pris EN HAUT : c'est ce qui fait coïncider le bas de la jauge
+     avec celui de la frise d'à côté. */
+  margin-top: $avant-bande + $bande-barres - $hauteur-jauge;
+  border-radius: $radius-s;
+  background: var(--color-grayLight);
+}
+
+.stat-card__part {
+  height: 100%;
+  border-radius: $radius-s;
+  /* Une part non nulle reste VISIBLE même infime : à deux éléments sur six mille, la barre
+     disparaîtrait, et « presque rien » se lirait comme « rien ». */
+  min-width: 4px;
+
+  /* LE VERT DE VALIDATION, exactement celui des barres d'états et des pastilles de succès :
+     une jauge qui compte ce qui est validé en porte la teinte. */
+  &--success { background: var(--color-statusSuccess); }
+  /* Un ambre plus doré et moins criard que l'orange des pastilles. */
+  &--warning { background: var(--color-statusWarningFill); }
+  // Le rouge des pastilles de danger : ce qui ne va pas.
+  &--danger { background: var(--color-statusDanger); }
+}
+
+/* Frise de périodes : une barre par entrée, même largeur, HAUTEUR proportionnelle à sa valeur.
+   ⚠ ALIGNÉES SUR LEUR BASE (`flex-end`) : une barre qui grandirait vers le bas, ou par le
+   milieu, ne se compare pas à l'oeil. C'est le sommet qui doit dessiner la courbe. */
+.stat-card__frise {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  /* ⚠ UNE BANDE HAUTE, ET CE N'EST PAS UN LUXE. À 14 px, la frise ne se lirait pas : entre deux
+     mois séparés de dix points de série il y aurait UN pixel, et six barres larges de 45 px pour
+     14 de haut se liraient comme des tirets alignés, pas comme une courbe. Une frise qu'on ne
+     peut pas comparer d'un coup d'oeil ne sert à rien. */
+  height: $bande-barres;
+  margin-top: $avant-bande;
+}
+
+/* ⚠ C'EST UN BOUTON, d'où la remise à zéro : chaque barre livre son chiffre au clic. Un bouton
+   nu hérite sinon d'une bordure, d'un fond et d'une police que rien n'annule à l'intérieur
+   d'une frise. */
+.stat-card__bloc {
+  flex: 1 1 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  cursor: pointer;
+  border-radius: 3px;
+  /* ⚠ LES MOIS CLOS SONT EN CREUX, pas en couleur, et c'est ce qui donne sa lecture à la frise :
+     le regard tombe d'abord sur le mois en cours, le seul qui bouge encore. Six barres toutes
+     vertes se vaudraient l'une l'autre et ne diraient pas où l'on en est. Même gris que le creux
+     de la jauge. */
+  background: var(--color-grayLight);
+  /* Un mois à zéro garde un trait : sans lui, « zéro » se lirait comme une barre manquante, et
+     la frise semblerait trouée. C'est aussi ce qui le laisse CLIQUABLE. */
+  min-height: 3px;
+  transition: background 0.15s ease;
+
+  /* Survol : l'accent potiron, pas le vert. Le vert est déjà celui du mois en cours, et deux
+     verts de la marque côte à côte ne se distinguent pas. */
+  &:hover {
+    background: var(--color-accent);
+  }
+
+  /* Le clavier voit ce que la souris survole, et la barre dont on lit le chiffre reste désignée
+     tant que la légende parle d'elle. Même repère pour les deux, posé à l'extérieur pour ne pas
+     rogner une barre déjà étroite. */
+  &:focus-visible,
+  &--choisi {
+    outline: 2px solid var(--color-primary-strong);
+    outline-offset: 2px;
+  }
+
+  /* LE DERNIER MOIS EST CELUI EN COURS : le seul plein de la rangée, dans le vert soutenu de la
+     marque. C'est lui qu'on vient voir, les cinq autres situent. */
+  &--courant {
+    background: var(--color-primary-strong);
+
+    &:hover {
+      background: var(--color-primary-strong);
+      opacity: 0.85;
+    }
+  }
+}
+
+/* Le chiffre de la barre choisie. ⚠ SA HAUTEUR EST RÉSERVÉE même vide : sans cela, le premier
+   clic ferait grandir la carte, et toute la rangée des quatre indicateurs avec elle. */
+.stat-card__legende {
+  min-height: 15px;
+  font-family: $font-base;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  line-height: 1.25;
+}
