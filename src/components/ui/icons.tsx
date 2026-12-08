@@ -327,6 +327,16 @@ export function BoxIcon() {
   );
 }
 
+// Pomme : les aliments et leurs valeurs nutritionnelles.
+export function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 7c-1.4-1.2-3.6-1.8-5.6-.6C4 7.8 3.4 11 4.3 14.3 5.2 17.6 7.6 21 9.6 21c1.1 0 1.4-.6 2.4-.6s1.3.6 2.4.6c2 0 4.4-3.4 5.3-6.7.9-3.3.3-6.5-2.1-7.9-2-1.2-4.2-.6-5.6.6z" />
+      <path d="M12 7c0-2 1-3.6 3-4" />
+    </svg>
+  );
+}
+
 // Bouclier coché : l'administration des comptes.
 export function ShieldIcon() {
   return (

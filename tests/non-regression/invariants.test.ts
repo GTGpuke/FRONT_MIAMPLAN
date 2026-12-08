@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parentsLogiques, titreParDefaut } from "../../src/lib/filAriane";
+import { ALLERGENES, MARQUEURS_REGIME, NUTRIMENTS, TAILLES, UNITES } from "../../src/lib/food";
 import { libelleAction, libelleAuteur, libelleChamp, tonAction } from "../../src/lib/historique";
 import { CLE_JETON } from "../../src/lib/identite";
 
@@ -437,14 +438,14 @@ describe("clé applicative", () => {
   });
 });
 
-describe("historique : types alignés sur le serveur", () => {
-  // Les valeurs d'un type union, lues dans le code : un type n'existe plus à l'exécution.
-  function valeursDuType(code: string, nom: string): string[] {
-    const declaration = new RegExp(`export type ${nom}\\s*=([^;]+);`).exec(code);
-    expect(declaration, `type ${nom} introuvable`).not.toBeNull();
-    return [...(declaration?.[1] ?? "").matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
-  }
+// Les valeurs d'un type union, lues dans le code : un type n'existe plus à l'exécution.
+function valeursDuType(code: string, nom: string): string[] {
+  const declaration = new RegExp(`export type ${nom}\\s*=([^;]+);`).exec(code);
+  expect(declaration, `type ${nom} introuvable`).not.toBeNull();
+  return [...(declaration?.[1] ?? "").matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+}
 
+describe("historique : types alignés sur le serveur", () => {
   const typesDuFront = lire("types/HistoriqueType.ts");
   const ENTITES: EntiteSuivie[] = ["article"];
   const ACTIONS: ActionHistorique[] = ["created", "updated", "deleted"];
@@ -506,6 +507,114 @@ describe("historique : types alignés sur le serveur", () => {
   });
 });
 
+describe("aliments : listes alignées sur le serveur", () => {
+  /* Le contrat, écrit ici en clair : les valeurs que le serveur accepte et range en base, dans son
+     ordre de référence (services/aliments/listes-aliment.service.ts du back). Une valeur ajoutée
+     l'est des DEUX côtés, et ici : sinon le serveur refuse ce que l'écran propose (400), ou l'écran
+     reçoit une valeur qu'il ne sait pas nommer. */
+  const LISTES = [
+    {
+      type: "Allergene",
+      tableau: "ALLERGENES",
+      proposees: ALLERGENES,
+      contrat: [
+        "gluten",
+        "crustaceans",
+        "eggs",
+        "fish",
+        "peanuts",
+        "soy",
+        "milk",
+        "nuts",
+        "celery",
+        "mustard",
+        "sesame",
+        "sulphites",
+        "lupin",
+        "molluscs",
+      ],
+    },
+    {
+      type: "MarqueurRegime",
+      tableau: "MARQUEURS_REGIME",
+      proposees: MARQUEURS_REGIME,
+      contrat: ["meat", "pork", "fish", "animal_product"],
+    },
+    {
+      type: "Unite",
+      tableau: "UNITES",
+      proposees: UNITES,
+      contrat: [
+        "ml",
+        "tsp",
+        "tbsp",
+        "piece",
+        "slice",
+        "bunch",
+        "can",
+        "packet",
+        "sachet",
+        "pinch",
+        "drizzle",
+        "handful",
+      ],
+    },
+    {
+      type: "Taille",
+      tableau: "TAILLES",
+      proposees: TAILLES,
+      contrat: ["small", "medium", "large"],
+    },
+    { type: "SourceAliment", tableau: "SOURCES", proposees: null, contrat: ["ciqual", "personal"] },
+  ];
+  const COLONNES = [
+    "kcal_100g",
+    "protein_100g",
+    "carbs_100g",
+    "sugars_100g",
+    "fat_100g",
+    "saturated_fat_100g",
+    "fiber_100g",
+    "salt_100g",
+  ];
+
+  const typesDuFront = lire("types/FoodType.ts");
+
+  it("les types du front portent les valeurs du contrat", () => {
+    for (const liste of LISTES) {
+      expect(valeursDuType(typesDuFront, liste.type), liste.type).toEqual(liste.contrat);
+    }
+  });
+
+  /* Les cases et les choix de l'écran viennent des libellés (lib/food.ts) : la liste proposée suit
+     le contrat, dans son ordre, celui du règlement pour les allergènes. */
+  it("l'écran propose chaque valeur du contrat, dans son ordre, et les huit valeurs pour 100 g", () => {
+    for (const liste of LISTES.filter((l) => l.proposees !== null)) {
+      expect(liste.proposees, liste.type).toEqual(liste.contrat);
+    }
+    expect(NUTRIMENTS.map((nutriment) => nutriment.colonne)).toEqual(COLONNES);
+  });
+
+  /* Les listes du serveur, quand il est rangé à côté du front (poste de développement). Dans un
+     dépôt du front seul, le contrat écrit ci-dessus reste la seule référence. */
+  const listesDuBack = path.resolve(RACINE, "../back/src/services/aliments/listes-aliment.service.ts");
+  it.runIf(fs.existsSync(listesDuBack))("les listes du front sont celles du serveur", () => {
+    const code = fs.readFileSync(listesDuBack, "utf8");
+    const valeursDuTableau = (nom: string): string[] => {
+      const declaration = new RegExp(`const ${nom} = \\[([^\\]]+)\\] as const;`).exec(code);
+      expect(declaration, `liste ${nom} introuvable`).not.toBeNull();
+      return [...(declaration?.[1] ?? "").matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    };
+
+    for (const liste of LISTES) {
+      expect(valeursDuType(typesDuFront, liste.type), liste.type).toEqual(
+        valeursDuTableau(liste.tableau)
+      );
+    }
+    expect(COLONNES).toEqual(valeursDuTableau("COLONNES_NUTRITION"));
+  });
+});
+
 describe("routes de l'application", () => {
   const app = lire("App.tsx");
   // Les routes de la coquille : celles que la frise des pages précédentes suit.
@@ -514,7 +623,16 @@ describe("routes de l'application", () => {
   const exemple = (route: string) => route.replace(/:[A-Za-z]+/g, "exemple-1");
 
   it("la coquille déclare les routes attendues, la page introuvable en dernier", () => {
-    expect(routes).toEqual(["/", "/articles", "/articles/:id", "/gestion-admin", "/profile", "*"]);
+    expect(routes).toEqual([
+      "/",
+      "/articles",
+      "/articles/:id",
+      "/aliments",
+      "/aliments/:id",
+      "/gestion-admin",
+      "/profile",
+      "*",
+    ]);
   });
 
   /* ⚠ Toute route ajoutée à App.tsx reçoit son titre dans lib/filAriane.ts : sans lui, la frise
@@ -550,7 +668,7 @@ describe("routes de l'application", () => {
       ...lire("components/navigation/MenuDuCompte.tsx").matchAll(/\bnavigate\("([^"]+)"/g),
     ].map((m) => m[1]);
     expect(onglets).toEqual(["/", "/articles"]);
-    expect(compte).toEqual(["/profile", "/gestion-admin"]);
+    expect(compte).toEqual(["/aliments", "/profile", "/gestion-admin"]);
     for (const lien of [...onglets, ...compte]) {
       expect(routes).toContain(lien);
     }

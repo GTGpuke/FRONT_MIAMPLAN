@@ -55,6 +55,8 @@ const TITRES_PAR_DEFAUT: Array<[RegExp, string]> = [
   [/^\/$/, "Aujourd'hui"],
   [/^\/articles$/, "Articles"],
   [/^\/articles\/[^/]+$/, "Article"],
+  [/^\/aliments$/, "Aliments"],
+  [/^\/aliments\/[^/]+$/, "Aliment"],
   [/^\/gestion-admin$/, "Gestion Admin"],
   [/^\/profile$/, "Mon profil"],
 ];
@@ -72,7 +74,7 @@ export function titreDe(etape: EtapeDuFil): string {
    rien derrière elle dans l'historique, et le retour du navigateur sortirait de l'application. */
 export function parentsLogiques(chemin: string): string[] {
   // Une fiche a pour parent sa liste : /articles/12 mène à /articles.
-  const fiche = /^\/(articles)\/[^/]+$/.exec(chemin);
+  const fiche = /^\/(articles|aliments)\/[^/]+$/.exec(chemin);
   if (fiche) return [`/${fiche[1]}`];
   return [];
 }

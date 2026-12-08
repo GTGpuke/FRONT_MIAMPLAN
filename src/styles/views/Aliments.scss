@@ -1,0 +1,72 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.aliments {
+  @include coquille-page;
+  // Le body global n'impose aucune police : on la pose ici pour tout le texte de la vue.
+  font-family: $font-base;
+}
+
+/* ==========================================
+   Carte de la liste.
+   ========================================== */
+.al-carte {
+  @include carte;
+  padding: $space-l $space-xl;
+  gap: $space-m;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-m;
+  }
+}
+
+/* ==========================================
+   Nom : le lien vers la fiche, coupé s'il est trop long (la fiche le donne en entier), puis la
+   pastille de sa source, qui ne se coupe jamais.
+   ========================================== */
+.al-nom {
+  display: flex;
+  align-items: center;
+  gap: $space-s;
+  min-width: 0;
+  font-weight: 600;
+
+  // Sur un téléphone, la pastille passe sous le nom : il garde toute la largeur de sa colonne.
+  @media (max-width: $breakpoint-mobile) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-xs;
+  }
+}
+
+.al-lien {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+/* ==========================================
+   Énergie : alignée à droite, chiffres alignés d'une ligne à l'autre.
+   ========================================== */
+.aliments .al-cellule-valeur {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   Allergènes : la pastille, centrée.
+   ========================================== */
+.aliments .al-cellule-statut {
+  text-align: center;
+}

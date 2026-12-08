@@ -1,0 +1,8 @@
+@use '../../assets/config/global' as *;
+
+/* La fenêtre d'une conversion : l'unité, la taille d'une pièce, puis le poids, en colonne. */
+.conversion-modal {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+}

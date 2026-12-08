@@ -11,6 +11,7 @@ const TOUTES = Object.entries(icons) as [string, ComponentType][];
 
 // Inventaire attendu : toute icône ajoutée ou renommée doit être répercutée ici.
 const NOMS_ATTENDUS = [
+  "AppleIcon",
   "ArchiveIcon",
   "ArrowLeftIcon",
   "BoxIcon",

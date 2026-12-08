@@ -84,25 +84,29 @@ describe("avatar", () => {
 });
 
 describe("entrées", () => {
-  it("propose le profil, la gestion des administrateurs et la déconnexion, à part", async () => {
+  it("propose les aliments, puis le profil et la gestion des administrateurs, puis la déconnexion", async () => {
     rendre();
     await userEvent.click(avatar());
     const entrees = await screen.findAllByRole("menuitem");
     expect(entrees.map((entree) => entree.textContent)).toEqual([
+      "Aliments",
       "Mon profil",
       "Gestion Admin",
       "Déconnexion",
     ]);
-    // Chaque entrée porte son icône ; un trait sépare la déconnexion des destinations.
+    // Chaque entrée porte son icône ; un trait sépare le compte des aliments, un autre la déconnexion.
     for (const entree of entrees) {
       expect(entree.querySelector(".action-menu__icon svg")).toBeInTheDocument();
     }
-    const separateur = screen.getByRole("separator");
-    expect(separateur.parentElement).toContainElement(entrees[2]);
+    const separateurs = screen.getAllByRole("separator");
+    expect(separateurs).toHaveLength(2);
+    expect(separateurs[0].parentElement).toContainElement(entrees[1]);
+    expect(separateurs[1].parentElement).toContainElement(entrees[3]);
   });
 
   // Comme un onglet, chaque destination fait repartir de zéro la frise des pages précédentes.
   it.each([
+    ["Aliments", "/aliments"],
     ["Mon profil", "/profile"],
     ["Gestion Admin", "/gestion-admin"],
   ])("« %s » ouvre %s comme un nouveau chemin", async (entree, chemin) => {

@@ -7,6 +7,8 @@ import { ToastProvider } from "./contexts/ToastContext";
 
 import BarreDeNavigation from "./components/navigation/BarreDeNavigation";
 import Accueil from "./views/Accueil";
+import Aliments from "./views/Aliments";
+import AlimentDetail from "./views/aliments/AlimentDetail";
 import Articles from "./views/Articles";
 import ArticleDetail from "./views/articles/ArticleDetail";
 import GestionAdmin from "./views/GestionAdmin";
@@ -46,6 +48,8 @@ const AppLayout: React.FC = () => {
             <Route path="/" element={<Accueil />} />
             <Route path="/articles" element={<Articles />} />
             <Route path="/articles/:id" element={<ArticleDetail />} />
+            <Route path="/aliments" element={<Aliments />} />
+            <Route path="/aliments/:id" element={<AlimentDetail />} />
             <Route path="/gestion-admin" element={<GestionAdmin />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<NotFound />} />

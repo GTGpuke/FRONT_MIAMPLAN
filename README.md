@@ -50,7 +50,8 @@ src/
 ├── main.tsx                  Montage sur #root
 ├── App.tsx                   Fournisseurs et routes
 ├── views/                    Un écran par fichier
-│   ├── Accueil.tsx, Articles.tsx, GestionAdmin.tsx
+│   ├── Accueil.tsx, Aliments.tsx, Articles.tsx, GestionAdmin.tsx
+│   ├── aliments/AlimentDetail.tsx
 │   ├── articles/ArticleDetail.tsx
 │   ├── login/                Connexion, mot de passe oublié, choix du mot de passe
 │   ├── profile/Profile.tsx
@@ -61,13 +62,14 @@ src/
 │   ├── layout/, system/      Gabarits de page, écrans de chargement et d'indisponibilité
 │   ├── navigation/           Barre de navigation, menu du compte, retour et frise des pages précédentes
 │   ├── historique/           Fenêtre d'historique d'une fiche
+│   ├── foods/                Les blocs propres aux aliments : champs, cartes de la fiche, fenêtres des conversions
 │   ├── articles/             Les blocs propres aux articles : champs, fenêtres de création et de suppression
 │   ├── admins/               Les fenêtres de Gestion Admin et leur encart du mot de passe de gestion
 │   └── profile/              Les blocs propres au profil : le lien « Mot de passe oublié ? »
 ├── api/                      Un module par ressource : une fonction par route du serveur
-├── hooks/                    État des chargements (useArticles, useAdmins…), toasts, frise, ouverture d'une fenêtre
+├── hooks/                    État des chargements (useFoods, useArticles, useAdmins…), toasts, frise, ouverture d'une fenêtre
 ├── contexts/                 Session, compte connecté, toasts, frise
-├── lib/                      Logique pure : http, formats, saisies, historique, identité, mot de passe, email
+├── lib/                      Logique pure : http, formats, saisies, aliments, historique, identité, mot de passe, email
 ├── types/                    Ce que le serveur rend
 ├── styles/                   Une feuille par vue et par composant
 └── assets/
@@ -91,6 +93,7 @@ revient, avec un message.
 | Adresse | Écran | Accès |
 |---|---|---|
 | `/` | Aujourd'hui, l'accueil | session |
+| `/aliments`, `/aliments/:id` | Liste et fiche des aliments (Ciqual et personnels) : valeurs pour 100 g, allergènes et régime, conversions | session |
 | `/articles`, `/articles/:id` | Liste et fiche des articles | session |
 | `/gestion-admin` | Gestion des administrateurs | session |
 | `/profile` | Profil du compte connecté | session |
@@ -108,7 +111,8 @@ l'accessibilité, la charte et le clavier y sont réglés une fois.
 porte en haut le logo, les onglets et l'avatar du compte ; sous 1024 px, les onglets descendent en bas de
 l'écran, et chaque page leur laisse leur place (`$hauteur-onglets`). Un écran qu'on rejoint d'un onglet
 s'ajoute à `ONGLETS` ; le profil, la gestion des administrateurs et la déconnexion vivent dans le menu du
-compte (`MenuDuCompte.tsx`), derrière l'avatar.
+compte (`MenuDuCompte.tsx`), derrière l'avatar. Les aliments y sont aussi, en attendant l'onglet des recettes,
+d'où ils se rejoindront.
 
 **Une vue assemble, elle ne détaille pas.** Une fenêtre (créer, modifier, supprimer) est un composant de
 `components/<domaine>/` : elle porte sa saisie et son envoi, et annonce le résultat par une prop (`onCreated`,
@@ -151,6 +155,8 @@ Un seul mot par notion, dans les écrans comme dans le code :
 | Réception | un repas avec des invités | « événement », « dîner avec invités » |
 | Invité | une personne du carnet d'invités | |
 | Aliment | une entrée de la base nutritionnelle (Ciqual, Open Food Facts, personnel) | |
+| Conversion | le poids d'une unité d'un aliment (« 13 g pour 1 c. à s. ») | « équivalence » |
+| À vérifier, vérifiés | les allergènes et le régime d'un aliment : proposés d'après son groupe Ciqual, puis confirmés par quelqu'un | « non vérifiés », « validés » |
 | Ingrédient | un aliment dans une recette, avec sa quantité et son unité | |
 | Article | une ligne de la liste de courses | « ligne de courses » |
 | Stock | ce qu'il y a à la maison (placard, frigo, congélateur) | |
