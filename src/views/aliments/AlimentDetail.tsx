@@ -12,9 +12,8 @@ import { LIBELLE_SOURCE, provenance } from "../../lib/food";
 import "../../styles/views/AlimentDetail.scss";
 
 /* LA FICHE D'UN ALIMENT : sa provenance, ses valeurs pour 100 g, ses allergènes et son régime, ses
-   conversions. Elle suit le patron de la fiche d'un article (views/articles/ArticleDetail.tsx) :
-   le chargement avant « introuvable », la fiche remplacée par la réponse du serveur après chaque
-   enregistrement. Sa disposition est celle de la fiche recette de la maquette : en tête, les
+   conversions. Elle suit le patron des fiches : le chargement avant « introuvable », la fiche
+   remplacée par la réponse du serveur après chaque enregistrement. Sa disposition est celle de la fiche recette de la maquette : en tête, les
    pastilles, le nom et les valeurs en grands chiffres ; dessous, deux cartes côte à côte. Chaque
    carte porte sa propre modification ; la page les assemble. Un aliment ne se supprime pas
    encore : il attend la corbeille. */

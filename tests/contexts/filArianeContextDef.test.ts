@@ -19,11 +19,11 @@ describe("valeur par défaut du FilArianeContext", () => {
 
   it("offre des gestes neutres, qui ne jettent pas", () => {
     const { result } = renderHook(() => useContext(FilArianeContext));
-    const etape = { cle: "k", idx: null, url: "/articles", titre: null, defilement: 0 };
+    const etape = { cle: "k", idx: null, url: "/recettes", titre: null, defilement: 0 };
 
     expect(result.current.aller(etape)).toBeUndefined();
     expect(result.current.retour()).toBeUndefined();
-    expect(result.current.nommer("/articles", "Articles", false)).toBeUndefined();
+    expect(result.current.nommer("/recettes", "Recettes", false)).toBeUndefined();
     expect(result.current.garder(null)).toBeUndefined();
     // Une garde posée hors du fournisseur n'est jamais appelée : il n'y a pas de sortie à garder.
     const garde = vi.fn();
@@ -34,7 +34,7 @@ describe("valeur par défaut du FilArianeContext", () => {
 
   it("une valeur de fournisseur remplace la valeur par défaut", () => {
     const valeur: FilArianeContextValue = {
-      fil: [{ cle: "k", idx: 0, url: "/articles", titre: "Articles", defilement: 0 }],
+      fil: [{ cle: "k", idx: 0, url: "/recettes", titre: "Recettes", defilement: 0 }],
       aller: vi.fn(),
       retour: vi.fn(),
       nommer: vi.fn(),

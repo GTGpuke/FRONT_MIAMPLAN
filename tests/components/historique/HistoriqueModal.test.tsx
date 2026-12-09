@@ -20,18 +20,21 @@ import { reponseRetenue } from "../../integration/gabarits";
  *     chose et ne s'écrivent donc pas pareil.
  *
  * L'ouverture à la demande depuis une fiche est éprouvée de bout en bout par l'intégration
- * (articles-fiche.integration).
+ * (recettes-fiche.integration). Aucune colonne suivie n'est un montant aujourd'hui
+ * (CHAMPS_MONETAIRES de lib/historique) : la mise en euros s'éprouve dans lib/historique.test.
  */
 
 vi.mock("../../../src/api/historique", () => ({ HistoriqueAPI: { get: vi.fn() } }));
 
 const ID_FICHE = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
 
+const INGREDIENT = { food: "Lait", quantity: 20, unit: "cl", size: null, note: null };
+
 function entree(surcharges: Partial<EntreeHistorique> = {}): EntreeHistorique {
   return {
     id: 9,
     action: "updated",
-    changes: { comment: { avant: "ancien", apres: "nouveau" } },
+    changes: { description: { avant: "ancien", apres: "nouveau" } },
     author_type: "admin",
     author_label: "Camille Rousseau",
     operation_id: null,
@@ -50,9 +53,9 @@ function Fenetre({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) 
       <HistoriqueModal
         isOpen={isOpen}
         onClose={onClose}
-        entite="article"
+        entite="recipe"
         id={ID_FICHE}
-        sujet="Stylo bille bleu"
+        sujet="Dahl de lentilles"
       />
     </AuthProvider>
   );
@@ -116,10 +119,10 @@ describe("chargement", () => {
     rendre();
 
     expect(await screen.findByText("Modification")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Historique : Stylo bille bleu" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Historique : Dahl de lentilles" })).toBeInTheDocument();
     expect(screen.getByText("Camille Rousseau (administrateur)")).toBeInTheDocument();
     expect(HistoriqueAPI.get).toHaveBeenCalledTimes(1);
-    expect(HistoriqueAPI.get).toHaveBeenCalledWith("jeton-test", "article", ID_FICHE, {
+    expect(HistoriqueAPI.get).toHaveBeenCalledWith("jeton-test", "recipe", ID_FICHE, {
       limit: 25,
     });
   });
@@ -235,14 +238,14 @@ describe("chargement", () => {
 describe("ce que la liste montre", () => {
   it("met l'ancienne valeur et la nouvelle côte à côte, sous le nom français du champ", async () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
-      page([entree({ changes: { is_active: { avant: true, apres: false } } })])
+      page([entree({ changes: { freezable: { avant: true, apres: false } } })])
     );
     rendre();
 
     /* UN SEUL CHAMP : la transition tient sur la ligne, elle est donc montrée d'emblée. Il n'y a
        rien de plus à déplier, et la ligne n'est pas un bouton actif : promettre une ouverture qui
        n'ajouterait rien serait pire que de ne rien promettre. */
-    expect(await screen.findByText("Actif")).toBeInTheDocument();
+    expect(await screen.findByText("Congelable")).toBeInTheDocument();
     expect(screen.getByText("Oui")).toHaveClass("hist__avant");
     expect(screen.getByText("Non")).toHaveClass("hist__apres");
     expect(ligne()).toBeDisabled();
@@ -271,9 +274,9 @@ describe("ce que la liste montre", () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
       page(
         [
-          entree({ id: 9, operation_id: operation, changes: { name: { avant: "Stylo", apres: "Stylo bille" } } }),
-          entree({ id: 8, operation_id: operation, changes: { price: { avant: 1, apres: null } } }),
-          entree({ id: 7, operation_id: operation, changes: { comment: { avant: null, apres: "ok" } } }),
+          entree({ id: 9, operation_id: operation, changes: { title: { avant: "Dahl", apres: "Dahl de lentilles" } } }),
+          entree({ id: 8, operation_id: operation, changes: { servings: { avant: 4, apres: 6 } } }),
+          entree({ id: 7, operation_id: operation, changes: { description: { avant: null, apres: "ok" } } }),
         ],
         { total: 3 }
       )
@@ -282,8 +285,8 @@ describe("ce que la liste montre", () => {
 
     /* Une seule ligne, qui NOMME ce qui a changé : « 3 champs » n'apprendrait rien et obligerait
        à ouvrir chaque ligne pour savoir de quoi on parle. */
-    const resume = await screen.findByText("Nom, Prix, Commentaire");
-    expect(resume).toHaveAttribute("title", "Nom, Prix, Commentaire");
+    const resume = await screen.findByText("Titre, Portions, Description");
+    expect(resume).toHaveAttribute("title", "Titre, Portions, Description");
     expect(screen.getAllByText("Modification")).toHaveLength(1);
     expect(ligne()).toBeEnabled();
     expect(ligne()).toHaveAttribute("aria-expanded", "false");
@@ -292,10 +295,10 @@ describe("ce que la liste montre", () => {
     await userEvent.click(ligne());
     expect(ligne()).toHaveAttribute("aria-expanded", "true");
     const detail = document.querySelector(".hist__champs") as HTMLElement;
-    expect(within(detail).getByText("Nom")).toBeInTheDocument();
-    expect(within(detail).getByText("Prix")).toBeInTheDocument();
-    expect(within(detail).getByText("Commentaire")).toBeInTheDocument();
-    expect(within(detail).getByText("Stylo bille")).toBeInTheDocument();
+    expect(within(detail).getByText("Titre")).toBeInTheDocument();
+    expect(within(detail).getByText("Portions")).toBeInTheDocument();
+    expect(within(detail).getByText("Description")).toBeInTheDocument();
+    expect(within(detail).getByText("Dahl de lentilles")).toBeInTheDocument();
   });
 
   // Lu du plus récent au plus ancien, un geste qui crée la fiche reste une création.
@@ -304,12 +307,12 @@ describe("ce que la liste montre", () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
       page(
         [
-          entree({ id: 12, operation_id: operation, changes: { price: { avant: null, apres: 4 } } }),
+          entree({ id: 12, operation_id: operation, changes: { servings: { avant: null, apres: 4 } } }),
           entree({
             id: 11,
             action: "created",
             operation_id: operation,
-            changes: { name: { avant: null, apres: "Stylo bille bleu" } },
+            changes: { title: { avant: null, apres: "Dahl de lentilles" } },
           }),
         ],
         { total: 2 }
@@ -317,7 +320,7 @@ describe("ce que la liste montre", () => {
     );
     rendre();
 
-    expect(await screen.findByText("Prix, Nom")).toBeInTheDocument();
+    expect(await screen.findByText("Portions, Titre")).toBeInTheDocument();
     expect(screen.getAllByText("Création")).toHaveLength(1);
     expect(screen.queryByText("Modification")).toBeNull();
     expect(screen.getByText("Création").closest(".badge")).toHaveClass("badge--success");
@@ -381,13 +384,13 @@ describe("ce que la liste montre", () => {
     expect(await screen.findByText("1 événement")).toBeInTheDocument();
   });
 
-  /* ZÉRO N'EST PAS RIEN. Un prix qui tombe à zéro et un champ vidé se ressemblaient à l'écran :
+  /* ZÉRO N'EST PAS RIEN. Un repos qui tombe à zéro et un champ vidé se ressemblaient à l'écran :
      l'un est une valeur, l'autre une absence, et la décision qui suit n'est pas la même. */
   it("distingue une valeur tombée à zéro d'un champ vidé", async () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
       page([
         entree({
-          changes: { price: { avant: 3, apres: 0 }, comment: { avant: "à revoir", apres: null } },
+          changes: { rest_minutes: { avant: 30, apres: 0 }, description: { avant: "à revoir", apres: null } },
         }),
       ])
     );
@@ -396,15 +399,14 @@ describe("ce que la liste montre", () => {
     await screen.findByText("Modification");
     await userEvent.click(ligne());
 
-    // Le prix porte son unité, y compris à zéro.
-    expect(screen.getByText("3,00 €")).toBeInTheDocument();
-    expect(screen.getByText("0,00 €")).toBeInTheDocument();
+    expect(screen.getByText("30")).toBeInTheDocument();
+    expect(screen.getByText("0")).toBeInTheDocument();
     expect(screen.getByText("(vide)")).toBeInTheDocument();
   });
 
   it("dit « (vide) » plutôt que de laisser un blanc avant la flèche", async () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
-      page([entree({ changes: { comment: { avant: null, apres: "à revoir" } } })])
+      page([entree({ changes: { description: { avant: null, apres: "à revoir" } } })])
     );
     rendre();
 
@@ -418,12 +420,12 @@ describe("ce que la liste montre", () => {
      n'apprendrait rien, et la flèche n'aurait aucun sens. */
   it("montre une création comme un instantané, sans flèche", async () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
-      page([entree({ action: "created", changes: { reference: { avant: null, apres: "REF-001" } } })])
+      page([entree({ action: "created", changes: { servings: { avant: null, apres: 4 } } })])
     );
     rendre();
 
-    expect(await screen.findByText("REF-001")).toBeInTheDocument();
-    expect(screen.getByText("Référence")).toBeInTheDocument();
+    expect(await screen.findByText("4")).toBeInTheDocument();
+    expect(screen.getByText("Portions")).toBeInTheDocument();
     expect(document.querySelector(".hist__fleche")).toBeNull();
     expect(screen.queryByText("(vide)")).toBeNull();
   });
@@ -432,30 +434,39 @@ describe("ce que la liste montre", () => {
     /* Une suppression porte un instantané, et la valeur qu'elle conserve peut se trouver du côté
        « avant ». L'afficher vide reviendrait à effacer la seule chose qui reste de la fiche. */
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
-      page([entree({ action: "deleted", changes: { name: { avant: "Stylo bille bleu", apres: null } } })])
+      page([entree({ action: "deleted", changes: { title: { avant: "Dahl de lentilles", apres: null } } })])
     );
     rendre();
 
     await screen.findByText("Suppression");
-    expect(screen.getByText("Stylo bille bleu")).toHaveClass("hist__apres");
+    expect(screen.getByText("Dahl de lentilles")).toHaveClass("hist__apres");
     expect(screen.getByText("Suppression").closest(".badge")).toHaveClass("badge--danger");
     expect(document.querySelector(".hist__fleche")).toBeNull();
   });
 
-  // Le prix porte son unité : « 3 » à côté d'une quantité de 3 ne dit pas la même chose.
-  it("affiche le prix en euros, et pas les autres champs", async () => {
+  /* Les codes rangés en base se lisent en français, et une liste se lit en entier : « 1 élément »
+     des deux côtés de la flèche ne dirait pas ce qui a changé. */
+  it("traduit le type de plat et montre les étapes d'une recette", async () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
       page([
-        entree({ id: 9, changes: { price: { avant: 2, apres: "3.50" } } }),
-        entree({ id: 8, changes: { reference: { avant: "12", apres: "13" } } }),
+        entree({ id: 9, changes: { dish_type: { avant: "starter", apres: "salad" } } }),
+        entree({
+          id: 8,
+          changes: {
+            steps: {
+              avant: [{ text: "Rincer.", timer_minutes: null }],
+              apres: [{ text: "Rincer.", timer_minutes: 5 }],
+            },
+          },
+        }),
       ])
     );
     rendre();
 
-    expect(await screen.findByText("2,00 €")).toBeInTheDocument();
-    expect(screen.getByText("3,50 €")).toBeInTheDocument();
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("13")).toBeInTheDocument();
+    expect(await screen.findByText("Entrée")).toBeInTheDocument();
+    expect(screen.getByText("Salade")).toBeInTheDocument();
+    expect(screen.getByText("1. Rincer.")).toBeInTheDocument();
+    expect(screen.getByText("1. Rincer. (5 min)")).toBeInTheDocument();
   });
 
   /* Une valeur longue est COUPÉE, et son texte entier reste accessible en infobulle : une frise
@@ -464,7 +475,7 @@ describe("ce que la liste montre", () => {
     const long = "détail ".repeat(60);
     const autre = "ancien ".repeat(60);
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
-      page([entree({ changes: { comment: { avant: autre, apres: long } } })])
+      page([entree({ changes: { description: { avant: autre, apres: long } } })])
     );
     rendre();
 
@@ -485,7 +496,7 @@ describe("ce que la liste montre", () => {
     vi.mocked(HistoriqueAPI.get).mockResolvedValue(
       page([
         entree({
-          changes: { name: { avant: "Stylo", apres: "Stylo bille" }, comment: { avant: null, apres: long } },
+          changes: { title: { avant: "Dahl", apres: "Dahl de lentilles" }, description: { avant: null, apres: long } },
         }),
       ])
     );
@@ -506,8 +517,10 @@ describe("ce que la liste montre", () => {
       page([
         entree({
           changes: {
-            etiquettes: { avant: [1, 2], apres: [3, 4] },
-            comment: { avant: "a", apres: "b" },
+            /* Un aliment remplacé par un autre du même nom : la trace garde les noms, la ligne
+               s'écrit pareil des deux côtés. */
+            ingredients: { avant: [INGREDIENT], apres: [INGREDIENT] },
+            description: { avant: "a", apres: "b" },
           },
         }),
       ])
@@ -515,8 +528,8 @@ describe("ce que la liste montre", () => {
     rendre();
 
     // Un seul champ utile : sa transition s'affiche sur la ligne, sans dépliage.
-    expect(await screen.findByText("Commentaire")).toBeInTheDocument();
-    expect(screen.queryByText("etiquettes")).toBeNull();
+    expect(await screen.findByText("Description")).toBeInTheDocument();
+    expect(screen.queryByText("Ingrédients")).toBeNull();
     expect(ligne()).toBeDisabled();
   });
 
@@ -528,39 +541,39 @@ describe("ce que la liste montre", () => {
         entree({
           id: 9,
           changes: {
-            reference: { avant: "a", apres: "b" },
-            name: { avant: "a", apres: "b" },
-            price: { avant: 1, apres: 2 },
-            comment: { avant: "a", apres: "b" },
-            is_active: { avant: false, apres: true },
+            title: { avant: "a", apres: "b" },
+            description: { avant: "a", apres: "b" },
+            servings: { avant: 1, apres: 2 },
+            prep_minutes: { avant: 10, apres: 20 },
+            freezable: { avant: false, apres: true },
           },
         }),
         entree({
           id: 8,
           occurred_at: "2026-09-27T08:00:00.000Z",
           changes: {
-            reference: { avant: "a", apres: "b" },
-            name: { avant: "a", apres: "b" },
-            price: { avant: 1, apres: 2 },
-            comment: { avant: "a", apres: "b" },
+            title: { avant: "a", apres: "b" },
+            description: { avant: "a", apres: "b" },
+            servings: { avant: 1, apres: 2 },
+            prep_minutes: { avant: 10, apres: 20 },
           },
         }),
       ])
     );
     rendre();
 
-    const pluriel = await screen.findByText("Référence, Nom, Prix et 2 autres");
+    const pluriel = await screen.findByText("Titre, Description, Portions et 2 autres");
     /* La liste ENTIÈRE en infobulle : si la largeur coupe le texte, les points de suspension du
        navigateur disent qu'il manque quelque chose, et le survol le donne sans déplier. */
-    expect(pluriel).toHaveAttribute("title", "Référence, Nom, Prix, Commentaire, Actif");
-    expect(screen.getByText("Référence, Nom, Prix et 1 autre")).toBeInTheDocument();
+    expect(pluriel).toHaveAttribute("title", "Titre, Description, Portions, Préparation (min), Congelable");
+    expect(screen.getByText("Titre, Description, Portions et 1 autre")).toBeInTheDocument();
   });
 });
 
 describe("dépliage", () => {
   const DEUX_CHAMPS = {
-    comment: { avant: "a", apres: "b" },
-    price: { avant: 10, apres: 20 },
+    description: { avant: "a", apres: "b" },
+    servings: { avant: 4, apres: 6 },
   };
 
   it("replie un événement qu'on vient d'ouvrir", async () => {
@@ -683,14 +696,14 @@ describe("filtres et recherche", () => {
 
     // Deux frappes coup sur coup : la première n'a pas le temps de partir.
     const debut = Date.now();
-    fireEvent.change(champ, { target: { value: "sty" } });
-    fireEvent.change(champ, { target: { value: "stylo" } });
+    fireEvent.change(champ, { target: { value: "dah" } });
+    fireEvent.change(champ, { target: { value: "dahl" } });
     expect(vi.mocked(HistoriqueAPI.get).mock.calls.length).toBe(appelsAvant);
 
     await waitFor(() => {
       expect(vi.mocked(HistoriqueAPI.get).mock.calls.length).toBe(appelsAvant + 1);
     });
-    expect(dernierAppel()[3]).toEqual({ limit: 25, search: "stylo" });
+    expect(dernierAppel()[3]).toEqual({ limit: 25, search: "dahl" });
     // Pas avant le délai laissé à la frappe.
     expect(Date.now() - debut).toBeGreaterThanOrEqual(340);
   });

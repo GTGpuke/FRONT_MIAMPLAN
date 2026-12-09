@@ -51,14 +51,14 @@ describe("page introuvable", () => {
     expect(lienDeLaBarre("Aujourd'hui")).toHaveClass("active");
   });
 
-  // Une adresse plus profonde qu'une fiche n'est pas une fiche : elle ne charge aucun article.
+  // Une adresse plus profonde qu'une fiche n'est pas une fiche : elle ne charge aucune recette.
   itIntegration("couvre aussi une adresse trop profonde sous une route connue", async () => {
-    monterApplication({ url: "/articles/3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b/details" });
+    monterApplication({ url: "/recettes/3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b/details" });
 
     expect(
       await screen.findByRole("heading", { name: "Page introuvable", level: 1 })
     ).toBeInTheDocument();
-    expect(serveur.appelsVers("/api/articles")).toHaveLength(0);
+    expect(serveur.appelsVers("/api/recipes")).toHaveLength(0);
   });
 
   /* Sans session, une adresse inconnue ne dit rien de l'application : c'est l'écran de connexion

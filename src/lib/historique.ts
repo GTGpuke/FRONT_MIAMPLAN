@@ -5,7 +5,10 @@ import type {
   EntiteSuivie,
   EntreeHistorique,
 } from "../types/HistoriqueType";
+import type { Taille } from "../types/FoodType";
+import type { UniteRecette } from "../types/RecipeType";
 import { formatPrice } from "./format";
+import { formatDuree, formatQuantite, LIBELLE_TYPE_DE_PLAT } from "./recipe";
 
 /* Mise en français de l'historique : noms de colonnes, valeurs techniques, auteurs.
  *
@@ -19,12 +22,23 @@ import { formatPrice } from "./format";
 /* Un jeu de libellés par entité suivie. ⚠ Toute colonne ajoutée à une entité suivie s'ajoute
    ici : sans cela, l'écran l'affiche sous son nom de base. */
 const CHAMPS: Record<EntiteSuivie, Record<string, string>> = {
-  article: {
-    reference: "Référence",
-    name: "Nom",
-    price: "Prix",
-    comment: "Commentaire",
-    is_active: "Actif",
+  /* Les durées et les jours sont des nombres nus dans la trace : le libellé porte leur unité,
+     sans quoi « 25 » ne dit pas s'il s'agit de minutes ou de jours. */
+  recipe: {
+    title: "Titre",
+    description: "Description",
+    dish_type: "Type de plat",
+    servings: "Portions",
+    prep_minutes: "Préparation (min)",
+    cook_minutes: "Cuisson (min)",
+    rest_minutes: "Repos (min)",
+    active_minutes: "Temps actif (min)",
+    fridge_days: "Au frigo (jours)",
+    freezable: "Congelable",
+    freezer_days: "Au congélateur (jours)",
+    tags: "Étiquettes",
+    ingredients: "Ingrédients",
+    steps: "Étapes",
   },
 };
 
@@ -32,11 +46,10 @@ export function libelleChamp(entite: EntiteSuivie, champ: string): string {
   return CHAMPS[entite]?.[champ] ?? champ;
 }
 
-/* Les valeurs techniques que le métier ne doit pas avoir à décoder : un statut rangé en base
-   sous un code (« to_validate ») s'affiche ici en français (« À valider »). Table unique et non
-   par entité : ces vocabulaires ne se recoupent pas. Vide pour l'instant, à remplir avec les
-   premiers statuts. */
-const VALEURS: Record<string, string> = {};
+/* Les valeurs techniques que le métier ne doit pas avoir à décoder : un code rangé en base
+   (« main ») s'affiche ici en français (« Plat »). Table unique et non par entité : ces
+   vocabulaires ne se recoupent pas. */
+const VALEURS: Record<string, string> = { ...LIBELLE_TYPE_DE_PLAT };
 
 /* Une DATE SEULE, sans heure (« 2026-11-12 »). Lue comme un instant, elle tomberait à minuit en
    temps universel, et s'afficherait avec une heure qui n'existe pas : « 12/11/2026 01:00 »,
@@ -78,11 +91,49 @@ export function tronquer(texte: string): string {
 /* LES CHAMPS QUI SONT DE L'ARGENT. Un prix sans son unité se lit comme un compte : « 3 » à côté
    d'une quantité de 3 ne veut pas dire la même chose, et rien ne le signale. */
 const CHAMPS_MONETAIRES: Record<EntiteSuivie, readonly string[]> = {
-  article: ["price"],
+  recipe: [],
 };
 
 export function estMontant(entite: EntiteSuivie, champ: string): boolean {
   return CHAMPS_MONETAIRES[entite]?.includes(champ) ?? false;
+}
+
+/* Les lignes d'une recette telles que la trace les garde (trace-recette.service du back) : le NOM
+   de l'aliment et non son identifiant, pour qu'elles restent lisibles après sa suppression. */
+interface IngredientTrace {
+  food: string;
+  quantity: number;
+  unit: UniteRecette;
+  size: Taille | null;
+  note: string | null;
+}
+
+interface EtapeTrace {
+  text: string;
+  timer_minutes: number | null;
+}
+
+function estIngredient(element: unknown): element is IngredientTrace {
+  return typeof element === "object" && element !== null && "food" in element;
+}
+
+function estEtape(element: unknown): element is EtapeTrace {
+  return typeof element === "object" && element !== null && "text" in element;
+}
+
+/* Un élément de liste en une ligne. La précision d'un ingrédient et le minuteur d'une étape y
+   figurent : sans eux, une modification qui ne touche qu'eux se lirait « rien n'a changé » et
+   disparaîtrait de l'écran (champsUtiles). */
+function formaterElement(element: unknown, position: number): string {
+  if (estIngredient(element)) {
+    const note = element.note ? ` (${element.note})` : "";
+    return `${formatQuantite(element)} ${element.food}${note}`;
+  }
+  if (estEtape(element)) {
+    const minuteur = element.timer_minutes ? ` (${formatDuree(element.timer_minutes)})` : "";
+    return `${position + 1}. ${element.text}${minuteur}`;
+  }
+  return formaterValeur(element);
 }
 
 /* Une valeur telle qu'elle s'affiche. `null` rend une chaîne vide et non « null » : l'absence se
@@ -102,8 +153,12 @@ export function formaterValeur(valeur: unknown, montant = false): string {
     if (montant && /^-?\d+(\.\d+)?$/.test(valeur)) return formatPrice(Number(valeur));
     return valeur;
   }
-  // Un objet ou une liste : on dit qu'il y a quelque chose, sans le déplier.
-  return Array.isArray(valeur) ? `${valeur.length} élément(s)` : "…";
+  /* Une liste se lit en entier : les étapes, qui sont des phrases, se séparent par un point-virgule,
+     le reste par une virgule. Un autre objet se signale sans se déplier. */
+  if (Array.isArray(valeur)) {
+    return valeur.map(formaterElement).join(valeur.every(estEtape) ? " ; " : ", ");
+  }
+  return "…";
 }
 
 const ACTIONS: Record<ActionHistorique, string> = {
@@ -245,8 +300,9 @@ const NOMS_RESUMES = 3;
 
 /* LES CHAMPS QUI APPRENNENT QUELQUE CHOSE, et eux seuls.
  *
- * Une écriture peut toucher un champ sans rien y changer de VISIBLE : une liste réécrite avec le
- * même nombre d'éléments donnerait « 30 élément(s) → 30 élément(s) », soit une ligne pour rien.
+ * Une écriture peut toucher un champ sans rien y changer de VISIBLE : un aliment remplacé par un
+ * autre du même nom donnerait deux fois le même texte (la trace garde les noms), soit une ligne
+ * pour rien.
  * On les écarte de l'affichage, jamais de la base : la trace reste complète, c'est sa lecture
  * qui est allégée. */
 export function champsUtiles(

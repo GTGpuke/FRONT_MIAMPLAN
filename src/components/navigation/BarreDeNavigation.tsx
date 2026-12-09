@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import MenuDuCompte from "./MenuDuCompte";
-import { BoxIcon, HomeIcon } from "../ui/icons";
+import Button from "../ui/Button";
+import { AppleIcon, BookIcon, HomeIcon, PlusIcon } from "../ui/icons";
 // Chaque lien de la barre commence un nouveau chemin : la frise des pages précédentes repart de zéro.
 import { RACINE_DU_FIL } from "../../lib/filAriane";
 import { NOM_MARQUE } from "../../lib/identite";
 import "../../styles/components/barreDeNavigation.scss";
 
-/* LA BARRE DE NAVIGATION : le logotype, les onglets et le menu du compte.
+/* LA BARRE DE NAVIGATION : le logotype, les onglets, le bouton « + Recette » et le menu du compte.
  *
  * Sur ordinateur, une barre en haut, les onglets en pilules au centre. Sur tablette et téléphone,
  * les mêmes onglets descendent en bas de l'écran, chacun avec son icône (barreDeNavigation.scss) :
@@ -28,10 +29,16 @@ interface Onglet {
 
 const ONGLETS: Onglet[] = [
   { to: "/", label: "Aujourd'hui", icon: <HomeIcon />, end: true },
-  { to: "/articles", label: "Articles", icon: <BoxIcon />, end: false },
+  { to: "/recettes", label: "Recettes", icon: <BookIcon />, end: false },
+  { to: "/aliments", label: "Aliments", icon: <AppleIcon />, end: false },
 ];
 
 export default function BarreDeNavigation() {
+  const navigate = useNavigate();
+
+  // L'ajout d'une recette, d'où qu'on vienne, comme le bouton de la maquette.
+  const handleNouvelleRecette = () => navigate("/recettes/nouvelle", { state: RACINE_DU_FIL });
+
   return (
     <header className="barre-nav">
       <Link to="/" state={RACINE_DU_FIL} className="barre-nav__logo">
@@ -50,7 +57,17 @@ export default function BarreDeNavigation() {
         ))}
       </nav>
 
-      <MenuDuCompte />
+      <div className="barre-nav__droite">
+        <Button
+          title="Recette"
+          ariaLabel="Ajouter une recette"
+          icon={<PlusIcon />}
+          variant="cta"
+          size="sm"
+          onClick={handleNouvelleRecette}
+        />
+        <MenuDuCompte />
+      </div>
     </header>
   );
 }

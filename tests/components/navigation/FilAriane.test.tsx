@@ -36,21 +36,21 @@ function monter(fil: EtapeDuFil[]) {
 
 describe("FilAriane", () => {
   it("ne montre rien quand aucune page n'est derrière celle affichée", () => {
-    monter([etape("/articles")]);
+    monter([etape("/recettes")]);
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByRole("button", { name: "Retour" })).toBeNull();
   });
 
   it("montre les seules pages d'avant, sans un seul lien", () => {
-    monter([etape("/articles"), etape("/articles/a1", "Stylo bille bleu"), etape("/x/1")]);
+    monter([etape("/recettes"), etape("/recettes/a1", "Dahl de lentilles"), etape("/x/1")]);
     const fil = screen.getByRole("navigation", { name: "Pages précédentes" });
-    expect(fil.textContent).toBe("ArticlesStylo bille bleu");
+    expect(fil.textContent).toBe("RecettesDahl de lentilles");
     expect(within(fil).queryAllByRole("link")).toHaveLength(0);
   });
 
   it("« Retour » ramène à la dernière page du fil", async () => {
-    const fiche = etape("/articles/a1", "Stylo bille bleu");
-    const aller = monter([etape("/articles"), fiche, etape("/x/1")]);
+    const fiche = etape("/recettes/a1", "Dahl de lentilles");
+    const aller = monter([etape("/recettes"), fiche, etape("/x/1")]);
 
     await userEvent.click(screen.getByRole("button", { name: "Retour" }));
     expect(aller).toHaveBeenCalledTimes(1);
@@ -58,9 +58,9 @@ describe("FilAriane", () => {
   });
 
   it("un nom du fil ramène à sa page au double-clic, jamais au clic simple", async () => {
-    const liste = etape("/articles");
-    const aller = monter([liste, etape("/articles/a1", "Stylo bille bleu"), etape("/x/1")]);
-    const nom = screen.getByText("Articles");
+    const liste = etape("/recettes");
+    const aller = monter([liste, etape("/recettes/a1", "Dahl de lentilles"), etape("/x/1")]);
+    const nom = screen.getByText("Recettes");
     expect(nom.closest(".fil-ariane__nom")?.getAttribute("title")).toBe(
       "Double-cliquer, ou Entrée au clavier, pour revenir à cette page"
     );
@@ -78,14 +78,14 @@ describe("FilAriane", () => {
     ["Entrée", "{Enter}"],
     ["Espace", " "],
   ])("un nom du fil ramène à sa page par %s au clavier", async (_touche, frappe) => {
-    const liste = etape("/articles");
-    const aller = monter([liste, etape("/articles/a1", "Stylo bille bleu"), etape("/x/1")]);
+    const liste = etape("/recettes");
+    const aller = monter([liste, etape("/recettes/a1", "Dahl de lentilles"), etape("/x/1")]);
 
     // « Retour » d'abord, le geste direct ; le fil ensuite.
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "Retour" })).toHaveFocus();
     await userEvent.tab();
-    expect(screen.getByText("Articles").closest(".fil-ariane__nom")).toHaveFocus();
+    expect(screen.getByText("Recettes").closest(".fil-ariane__nom")).toHaveFocus();
     // Une autre touche ne fait rien : seuls Entrée et Espace ramènent.
     await userEvent.keyboard("a");
     expect(aller).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
 // Historique des actions subies par une fiche. Ce que le serveur rend, tel quel.
 
 // Les entités suivies par le serveur (models/EntityHistory.ts du back) : à tenir alignées.
-export type EntiteSuivie = "article";
+export type EntiteSuivie = "recipe";
 
 export type ActionHistorique = "created" | "updated" | "deleted";
 

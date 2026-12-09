@@ -8,6 +8,7 @@ import { parentsLogiques, titreParDefaut } from "../../src/lib/filAriane";
 import { ALLERGENES, MARQUEURS_REGIME, NUTRIMENTS, TAILLES, UNITES } from "../../src/lib/food";
 import { libelleAction, libelleAuteur, libelleChamp, tonAction } from "../../src/lib/historique";
 import { CLE_JETON } from "../../src/lib/identite";
+import * as recette from "../../src/lib/recipe";
 
 // Une donnée du navigateur qui n'appartient pas à la session : un 401 ne doit pas l'effacer.
 const CLE_VOISINE = "miamplan_test_voisine";
@@ -25,11 +26,12 @@ import {
   reinitialiserNavigateur,
 } from "../integration/banc";
 import {
-  ID_ARTICLE,
+  ID_RECETTE,
   reponseRetenue,
-  unArticle,
-  unePageDArticles,
+  uneFicheDeRecette,
+  unePageDeRecettes,
   unePageDHistorique,
+  uneRecette,
 } from "../integration/gabarits";
 import { creerServeur, type ServeurFactice } from "../integration/serveurFactice";
 
@@ -210,8 +212,8 @@ describe("connexion : ce qui part au serveur", () => {
 
 describe("session : le 401", () => {
   itIntegration("un 401 EN SESSION ferme la session, où que le jeton ait été gardé", async () => {
-    serveur.echoue("GET", "/api/articles", 401, "Jeton invalide ou expiré.");
-    monterApplication({ url: "/articles", session: "locale" });
+    serveur.echoue("GET", "/api/recipes", 401, "Jeton invalide ou expiré.");
+    monterApplication({ url: "/recettes", session: "locale" });
     sessionStorage.setItem(CLE_JETON, JETON_DE_TEST);
 
     expect(
@@ -245,29 +247,29 @@ describe("session : le 401", () => {
 });
 
 describe("aucun succès annoncé avant la réponse du serveur", () => {
-  itIntegration("une création ne dit « créé » qu'une fois la réponse reçue", async () => {
-    const reponse = reponseRetenue<ReturnType<typeof unArticle>>();
-    serveur.get(/\/api\/articles(\?|$)/, unePageDArticles([]));
-    serveur.quand("POST", /\/api\/articles$/, async () => ({
+  itIntegration("une création ne dit « enregistrée » qu'une fois la réponse reçue", async () => {
+    const reponse = reponseRetenue<ReturnType<typeof uneFicheDeRecette>>();
+    serveur.quand("POST", /\/api\/recipes$/, async () => ({
       statut: 201,
       corps: await reponse.promesse,
     }));
-    monterApplication({ url: "/articles" });
+    serveur.get(`/api/recipes/${ID_RECETTE}`, uneFicheDeRecette());
+    monterApplication({ url: "/recettes/nouvelle" });
 
-    await userEvent.click(await screen.findByRole("button", { name: "Ajouter un article" }));
-    await userEvent.type(await screen.findByLabelText("Référence"), "REF-001");
-    await userEvent.type(screen.getByLabelText("Nom"), "Stylo bille bleu");
-    await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+    await userEvent.type(await screen.findByLabelText("Titre"), "Dahl de lentilles");
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer la recette" }));
 
     await waitFor(() => {
-      expect(serveur.appelsVers("/api/articles", "POST")).toHaveLength(1);
+      expect(serveur.appelsVers("/api/recipes", "POST")).toHaveLength(1);
     });
-    expect(screen.queryByText("Article créé.")).toBeNull();
-    // La fenêtre reste ouverte tant que rien n'est confirmé.
-    expect(screen.getByRole("heading", { name: "Ajouter un article" })).toBeInTheDocument();
+    expect(screen.queryByText("Recette enregistrée.")).toBeNull();
+    // Le formulaire reste affiché tant que rien n'est confirmé.
+    expect(
+      screen.getByRole("heading", { name: "Ajouter une recette", level: 1 })
+    ).toBeInTheDocument();
 
-    reponse.livrer(unArticle());
-    expect(await screen.findByText("Article créé.")).toBeInTheDocument();
+    reponse.livrer(uneFicheDeRecette());
+    expect(await screen.findByText("Recette enregistrée.")).toBeInTheDocument();
   });
 
   /* La même règle, lue dans le code de TOUS les écrans : un toast de succès n'est poussé qu'après
@@ -314,9 +316,10 @@ describe("aucun succès annoncé avant la réponse du serveur", () => {
 
     expect(fautifs).toEqual([]);
     /* Le balayage a bien trouvé les succès des écrans : sinon il ne prouverait rien. Il y en a
-       sept : articles (créé, enregistré, supprimé), administrateurs (créé, mis à jour, supprimé)
-       et profil. */
-    expect(succes).toBeGreaterThanOrEqual(7);
+       onze : recettes (enregistrée), aliments (créé, enregistré, régime confirmé, conversion
+       enregistrée, conversion supprimée), administrateurs (créé, mis à jour, supprimé) et
+       profil. */
+    expect(succes).toBeGreaterThanOrEqual(10);
   });
 });
 
@@ -324,19 +327,18 @@ describe("clé applicative", () => {
   /* La clé applicative part dans X-App-Key sur CHAQUE appel, avec ou sans session : sans elle,
      le serveur répond 401 avant même l'authentification. */
   itIntegration("part sur chaque appel d'un parcours complet, lecture comme écriture", async () => {
-    const article = unArticle();
+    const recette = uneFicheDeRecette();
     serveur.post("/api/auth/login", { token: "jeton" });
-    serveur.get(/\/api\/articles(\?|$)/, unePageDArticles([article]));
-    serveur.get(`/api/articles/${ID_ARTICLE}`, article);
-    serveur.get(`/api/history/article/${ID_ARTICLE}`, unePageDHistorique());
-    serveur.patch(`/api/articles/${ID_ARTICLE}`, article);
-    serveur.supprime(`/api/articles/${ID_ARTICLE}`);
+    serveur.get(/\/api\/recipes(\?|$)/, unePageDeRecettes([uneRecette()]));
+    serveur.get(`/api/recipes/${ID_RECETTE}`, recette);
+    serveur.get(`/api/history/recipe/${ID_RECETTE}`, unePageDHistorique());
+    serveur.patch(`/api/recipes/${ID_RECETTE}`, recette);
     serveur.get(/\/api\/admins$/, { data: [], total: 0 });
-    monterApplication({ url: "/articles", session: "aucune" });
+    monterApplication({ url: "/recettes", session: "aucune" });
 
     await seConnecter("camille.rousseau@exemple.invalid", "Admin1234!");
-    await userEvent.click(await screen.findByText("Stylo bille bleu"));
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+    await userEvent.click(await screen.findByText(recette.title));
+    await screen.findByRole("heading", { name: recette.title, level: 1 });
     await userEvent.click(screen.getByRole("button", { name: "Historique des actions" }));
     await screen.findByText("Modification");
     await userEvent.click(screen.getByRole("button", { name: "Fermer la fenêtre" }));
@@ -344,22 +346,15 @@ describe("clé applicative", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
     await userEvent.click(screen.getByRole("button", { name: "Modifier" }));
-    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    await screen.findByText("Article enregistré.");
-    await userEvent.click(screen.getByRole("button", { name: "Supprimer" }));
-    const confirmation = await screen.findByRole("dialog");
-    await userEvent.click(
-      Array.from(confirmation.querySelectorAll("button")).find(
-        (bouton) => bouton.textContent === "Supprimer"
-      ) as HTMLElement
-    );
-    await screen.findByText("Article supprimé.");
+    await userEvent.click(await screen.findByRole("button", { name: "Enregistrer la recette" }));
+    await screen.findByText("Recette enregistrée.");
+    await screen.findByRole("heading", { name: recette.title, level: 1 });
     await choisirDansLeCompte("Gestion Admin");
     await screen.findByText("Aucun administrateur.");
 
     const methodes = new Set(serveur.appels.map((appel) => appel.methode));
-    expect([...methodes].sort()).toEqual(["DELETE", "GET", "PATCH", "POST"]);
-    expect(serveur.appels.length).toBeGreaterThanOrEqual(9);
+    expect([...methodes].sort()).toEqual(["GET", "PATCH", "POST"]);
+    expect(serveur.appels.length).toBeGreaterThanOrEqual(8);
     for (const appel of serveur.appels) {
       expect("x-app-key" in appel.entetes, `${appel.methode} ${appel.url}`).toBe(true);
     }
@@ -392,7 +387,7 @@ describe("clé applicative", () => {
     }));
     vi.stubGlobal("fetch", fetchFactice);
 
-    await http("/api/articles");
+    await http("/api/recipes");
 
     const [, init] = fetchFactice.mock.calls[0] as unknown as [string, { headers: Record<string, string> }];
     expect(init.headers["X-App-Key"]).toBe("cle-applicative-de-test");
@@ -401,7 +396,7 @@ describe("clé applicative", () => {
   /* Tout appel au serveur passe par lib/http.ts : c'est ce qui garantit la clé applicative, le
      401 qui ferme la session et le motif d'erreur lu au même endroit. Un appel réseau écrit
      ailleurs y échapperait sans que rien ne le signale.
-     Les hooks de liste exposent une fonction NOMMÉE « fetch » (useAdmins, useArticles) : un
+     Les hooks de liste exposent une fonction NOMMÉE « fetch » (useAdmins, useRecipes) : un
      fichier qui déclare ce nom n'appelle pas le réseau en l'appelant, et n'est donc pas compté. */
   it("aucun fichier n'appelle le réseau hors de lib/http.ts", () => {
     const AUTRES_ACCES = ["XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon", "axios"];
@@ -447,7 +442,7 @@ function valeursDuType(code: string, nom: string): string[] {
 
 describe("historique : types alignés sur le serveur", () => {
   const typesDuFront = lire("types/HistoriqueType.ts");
-  const ENTITES: EntiteSuivie[] = ["article"];
+  const ENTITES: EntiteSuivie[] = ["recipe"];
   const ACTIONS: ActionHistorique[] = ["created", "updated", "deleted"];
   const AUTEURS: AuteurHistorique[] = ["admin", "systeme"];
 
@@ -498,11 +493,15 @@ describe("historique : types alignés sur le serveur", () => {
     expect(valeursDe("ORDRES")).toEqual(["recent", "ancien"]);
   });
 
-  // Chaque colonne suivie d'un article a son nom français : sinon elle s'affiche sous son nom de base.
-  it("chaque champ d'un article a son libellé dans l'historique", () => {
-    const article = unArticle();
-    for (const champ of Object.keys(article).filter((cle) => cle !== "id")) {
-      expect(libelleChamp("article", champ), champ).not.toBe(champ);
+  /* Chaque colonne suivie d'une recette a son nom français, ses deux listes comprises : sinon
+     elle s'affiche sous son nom de base. Les dates en sont exclues : le serveur les tait
+     (CHAMPS_MUETS de historique.service). Les valeurs calculées de la fiche ne sont pas suivies. */
+  it("chaque champ d'une recette a son libellé dans l'historique", () => {
+    const horsTrace = ["id", "created_at", "updated_at", "nutrition", "allergens", "diet", "allergens_to_check"];
+    const champs = Object.keys(uneFicheDeRecette()).filter((cle) => !horsTrace.includes(cle));
+    expect(champs).toContain("ingredients");
+    for (const champ of champs) {
+      expect(libelleChamp("recipe", champ), champ).not.toBe(champ);
     }
   });
 });
@@ -615,6 +614,53 @@ describe("aliments : listes alignées sur le serveur", () => {
   });
 });
 
+describe("recettes : listes et bornes alignées sur le serveur", () => {
+  /* Le contrat, écrit ici en clair : les valeurs que le serveur accepte et range en base, dans son
+     ordre de référence (services/recettes/listes-recette.service.ts du back). Une valeur ajoutée
+     l'est des DEUX côtés, et ici : sinon le serveur refuse ce que l'écran propose (400). */
+  const TYPES = ["starter", "salad", "main", "side", "dessert", "breakfast", "snack", "base"];
+  // Les masses et les volumes, puis les unités propres à un aliment (UNITES, déjà alignées).
+  const MASSES_ET_VOLUMES = ["g", "kg", "cl", "l"];
+  /* Les bornes de la saisie : celles des colonnes et des schémas du serveur. Une borne plus large
+     à l'écran laisserait saisir ce que le serveur refuse. */
+  const BORNES = [
+    "TITRE_MAX",
+    "DESCRIPTION_MAX",
+    "NOTE_MAX",
+    "ETAPE_MAX",
+    "ETIQUETTE_MAX",
+    "ETIQUETTES_MAX",
+    "INGREDIENTS_MAX",
+    "ETAPES_MAX",
+    "PORTIONS_MAX",
+    "MINUTES_MAX",
+    "JOURS_FRIGO_MAX",
+    "JOURS_CONGELATEUR_MAX",
+    "QUANTITE_MAX",
+  ] as const;
+
+  it("le type et les choix de l'écran portent les valeurs du contrat, dans son ordre", () => {
+    expect(valeursDuType(lire("types/RecipeType.ts"), "TypeDePlat")).toEqual(TYPES);
+    expect(recette.TYPES_DE_PLAT).toEqual(TYPES);
+    expect(recette.UNITES_RECETTE).toEqual([...MASSES_ET_VOLUMES, ...UNITES]);
+  });
+
+  /* Les listes du serveur, quand il est rangé à côté du front (poste de développement). Dans un
+     dépôt du front seul, le contrat écrit ci-dessus reste la seule référence. */
+  const listesDuBack = path.resolve(RACINE, "../back/src/services/recettes/listes-recette.service.ts");
+  it.runIf(fs.existsSync(listesDuBack))("les listes et les bornes du front sont celles du serveur", () => {
+    const code = fs.readFileSync(listesDuBack, "utf8");
+    const types = /const TYPES_DE_PLAT = \[([^\]]+)\] as const;/.exec(code);
+    expect([...(types?.[1] ?? "").matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual(TYPES);
+    const unites = /const UNITES_RECETTE = \[([^\]]+)\] as const;/.exec(code);
+    expect(unites?.[1]).toBe("'g', 'kg', 'cl', 'l', ...UNITES");
+    for (const nom of BORNES) {
+      const borne = new RegExp(`export const ${nom} = (\\d+);`).exec(code);
+      expect(Number(borne?.[1]), nom).toBe(recette[nom]);
+    }
+  });
+});
+
 describe("routes de l'application", () => {
   const app = lire("App.tsx");
   // Les routes de la coquille : celles que la frise des pages précédentes suit.
@@ -625,8 +671,10 @@ describe("routes de l'application", () => {
   it("la coquille déclare les routes attendues, la page introuvable en dernier", () => {
     expect(routes).toEqual([
       "/",
-      "/articles",
-      "/articles/:id",
+      "/recettes",
+      "/recettes/nouvelle",
+      "/recettes/:id",
+      "/recettes/:id/modifier",
       "/aliments",
       "/aliments/:id",
       "/gestion-admin",
@@ -652,8 +700,9 @@ describe("routes de l'application", () => {
     for (const fiche of fiches) {
       const parents = parentsLogiques(exemple(fiche));
       expect(parents.length, `parents de ${fiche}`).toBeGreaterThan(0);
+      // Le parent d'une page de modification est sa fiche : il se compare aux routes, exemple compris.
       for (const parent of parents) {
-        expect(routes, `parent ${parent} de ${fiche}`).toContain(parent);
+        expect(routes.map(exemple), `parent ${parent} de ${fiche}`).toContain(parent);
       }
     }
   });
@@ -667,8 +716,8 @@ describe("routes de l'application", () => {
     const compte = [
       ...lire("components/navigation/MenuDuCompte.tsx").matchAll(/\bnavigate\("([^"]+)"/g),
     ].map((m) => m[1]);
-    expect(onglets).toEqual(["/", "/articles"]);
-    expect(compte).toEqual(["/aliments", "/profile", "/gestion-admin"]);
+    expect(onglets).toEqual(["/", "/recettes", "/aliments"]);
+    expect(compte).toEqual(["/profile", "/gestion-admin"]);
     for (const lien of [...onglets, ...compte]) {
       expect(routes).toContain(lien);
     }

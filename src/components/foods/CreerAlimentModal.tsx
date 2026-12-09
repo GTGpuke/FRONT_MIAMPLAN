@@ -15,7 +15,8 @@ import "../../styles/components/creerAliment.scss";
 
 /* La création d'un aliment personnel : son nom, ses valeurs pour 100 g, ses allergènes et son
    régime. Celui qui le crée les saisit lui-même : ils sont confirmés dès la création. La fenêtre
-   suit le patron de CreerArticleModal ; elle annonce l'aliment créé, et la vue ouvre sa fiche. */
+   suit le patron des fenêtres qui écrivent (components/admins) ; elle annonce l'aliment créé, et
+   la vue ouvre sa fiche. */
 
 interface CreerAlimentModalProps {
   isOpen: boolean;

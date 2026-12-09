@@ -2,10 +2,10 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect } from "vitest";
 import {
-  choisirDansLeCompte,
   fenetreIntitulee,
   itIntegration,
   JETON_DE_TEST,
+  lienDeLaBarre,
   monterApplication,
   reinitialiserNavigateur,
 } from "./banc";
@@ -21,10 +21,10 @@ import {
 } from "./gabarits";
 import type { FoodDetail, PageFoods } from "../../src/types/FoodType";
 
-/* Tests d'INTÉGRATION de la liste des aliments (src/views/Aliments.tsx). Elle suit le patron de
- * la liste des articles, éprouvé en détail par articles-liste : ces cas vérifient ce qui lui est
- * propre (ses colonnes, la recherche sans accents côté serveur, la création d'un aliment qui ouvre
- * sa fiche) et les règles d'une liste qu'un écran neuf peut oublier.
+/* Tests d'INTÉGRATION de la liste des aliments (src/views/Aliments.tsx). Elle suit le patron des
+ * listes, éprouvé en détail par recettes-liste : ces cas vérifient ce qui lui est propre (ses
+ * colonnes, la recherche sans accents côté serveur, la création d'un aliment qui ouvre sa fiche) et
+ * les règles d'une liste qu'un écran neuf peut oublier.
  *
  * Branche laissée NON couverte : la garde « if (!token) return » de la création. UserProvider rend
  * l'écran de connexion à la place de TOUTE l'application dès que le jeton manque.
@@ -68,16 +68,16 @@ afterEach(() => {
 });
 
 describe("liste des aliments : chargement et colonnes", () => {
-  itIntegration("se rejoint depuis le menu du compte", async () => {
+  itIntegration("se rejoint par son onglet, qui s'y marque actif", async () => {
     serveur.get(LISTE, unePageDAliments());
     monterApplication({ url: "/" });
-    // L'avatar n'apparaît qu'une fois le profil chargé.
-    await screen.findByRole("button", { name: /^Compte de / });
+    await screen.findByRole("heading", { name: "Aujourd'hui", level: 1 });
 
-    await choisirDansLeCompte("Aliments");
+    await userEvent.click(lienDeLaBarre("Aliments"));
 
     expect(await screen.findByRole("heading", { name: "Mes aliments", level: 1 })).toBeInTheDocument();
     expect(window.location.pathname).toBe(URL_LISTE);
+    expect(lienDeLaBarre("Aliments")).toHaveClass("active");
   });
 
   // Le chargement AVANT « aucun aliment » : une liste vide annoncée trop tôt se lirait comme une base vide.

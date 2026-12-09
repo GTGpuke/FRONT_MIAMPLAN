@@ -50,9 +50,9 @@ src/
 ├── main.tsx                  Montage sur #root
 ├── App.tsx                   Fournisseurs et routes
 ├── views/                    Un écran par fichier
-│   ├── Accueil.tsx, Aliments.tsx, Articles.tsx, GestionAdmin.tsx
+│   ├── Accueil.tsx, Aliments.tsx, GestionAdmin.tsx, Recettes.tsx
 │   ├── aliments/AlimentDetail.tsx
-│   ├── articles/ArticleDetail.tsx
+│   ├── recettes/             Fiche d'une recette, ajout et modification (RecetteDetail, NouvelleRecette, ModifierRecette)
 │   ├── login/                Connexion, mot de passe oublié, choix du mot de passe
 │   ├── profile/Profile.tsx
 │   └── status/NotFound.tsx
@@ -63,13 +63,13 @@ src/
 │   ├── navigation/           Barre de navigation, menu du compte, retour et frise des pages précédentes
 │   ├── historique/           Fenêtre d'historique d'une fiche
 │   ├── foods/                Les blocs propres aux aliments : champs, cartes de la fiche, fenêtres des conversions
-│   ├── articles/             Les blocs propres aux articles : champs, fenêtres de création et de suppression
+│   ├── recipes/              Les blocs propres aux recettes : carte de la liste, cartes de la fiche, champs du formulaire, choix d'un aliment
 │   ├── admins/               Les fenêtres de Gestion Admin et leur encart du mot de passe de gestion
 │   └── profile/              Les blocs propres au profil : le lien « Mot de passe oublié ? »
 ├── api/                      Un module par ressource : une fonction par route du serveur
-├── hooks/                    État des chargements (useFoods, useArticles, useAdmins…), toasts, frise, ouverture d'une fenêtre
+├── hooks/                    État des chargements (useFoods, useRecipes, useAdmins…), toasts, frise, ouverture d'une fenêtre
 ├── contexts/                 Session, compte connecté, toasts, frise
-├── lib/                      Logique pure : http, formats, saisies, aliments, historique, identité, mot de passe, email
+├── lib/                      Logique pure : http, formats, saisies, aliments, recettes, historique, identité, mot de passe, email
 ├── types/                    Ce que le serveur rend
 ├── styles/                   Une feuille par vue et par composant
 └── assets/
@@ -93,8 +93,11 @@ revient, avec un message.
 | Adresse | Écran | Accès |
 |---|---|---|
 | `/` | Aujourd'hui, l'accueil | session |
+| `/recettes` | Mes recettes : recherche dans le titre et les ingrédients, filtres par famille de plats, « ≤ 30 min » et « Congelable », tous gardés dans l'adresse | session |
+| `/recettes/nouvelle` | Ajouter une recette, d'où qu'on vienne (bouton « + Recette » de la barre) | session |
+| `/recettes/:id` | Fiche d'une recette : calories et macros par portion, temps, conservation, ingrédients ajustés aux portions, préparation, allergènes et régime, historique | session |
+| `/recettes/:id/modifier` | Modifier une recette | session |
 | `/aliments`, `/aliments/:id` | Liste et fiche des aliments (Ciqual et personnels) : valeurs pour 100 g, allergènes et régime, conversions | session |
-| `/articles`, `/articles/:id` | Liste et fiche des articles | session |
 | `/gestion-admin` | Gestion des administrateurs | session |
 | `/profile` | Profil du compte connecté | session |
 | `/forgot-password` | Mot de passe oublié : dit comment obtenir un lien, MiamPlan n'envoyant aucun email | public |
@@ -108,19 +111,20 @@ Sans session, toute adresse protégée affiche l'écran de connexion.
 l'accessibilité, la charte et le clavier y sont réglés une fois.
 
 **La navigation tient en une barre** (`components/navigation/BarreDeNavigation.tsx`). Sur ordinateur, elle
-porte en haut le logo, les onglets et l'avatar du compte ; sous 1024 px, les onglets descendent en bas de
-l'écran, et chaque page leur laisse leur place (`$hauteur-onglets`). Un écran qu'on rejoint d'un onglet
-s'ajoute à `ONGLETS` ; le profil, la gestion des administrateurs et la déconnexion vivent dans le menu du
-compte (`MenuDuCompte.tsx`), derrière l'avatar. Les aliments y sont aussi, en attendant l'onglet des recettes,
-d'où ils se rejoindront.
+porte en haut le logo, les onglets (Aujourd'hui, Recettes, Aliments), le bouton « + Recette » et l'avatar du
+compte ; sous 1024 px, les onglets descendent en bas de l'écran, et chaque page leur laisse leur place
+(`$hauteur-onglets`). Un écran qu'on rejoint d'un onglet s'ajoute à `ONGLETS` ; le profil, la gestion des
+administrateurs et la déconnexion vivent dans le menu du compte (`MenuDuCompte.tsx`), derrière l'avatar.
 
 **Une vue assemble, elle ne détaille pas.** Une fenêtre (créer, modifier, supprimer) est un composant de
 `components/<domaine>/` : elle porte sa saisie et son envoi, et annonce le résultat par une prop (`onCreated`,
 `onUpdated`, `onDeleted`). La vue sait seulement laquelle est ouverte, et décide de la suite. Une fonction qui
 répond à un geste s'appelle `handle…`, une prop d'événement `on…`.
 
-**Une liste garde son état dans l'adresse** (recherche, page, tri) : revenir d'une fiche la rend telle qu'on l'a
-laissée. La frise des pages précédentes suit le chemin réellement parcouru.
+**Une liste garde son état dans l'adresse** (recherche, page, tri, filtres) : revenir d'une fiche la rend telle
+qu'on l'a laissée. La frise des pages précédentes suit le chemin réellement parcouru. Les filtres d'une liste
+de cartes sont des puces à bascule (`Chip`, `aria-pressed`) ; celle des recettes réunit les entrées et les
+salades sous « Entrées », envoyées au serveur comme deux types de plat.
 
 **Rien n'est annoncé avant la réponse du serveur** : ni toast de succès, ni étape cochée. Chaque erreur de
 saisie s'affiche sous son champ.
@@ -132,8 +136,10 @@ Un seul thème, clair.
 **L'allure est celle des maquettes du projet**, réglée à la source : les jetons et les gabarits de
 `global.scss` (carte posée à plat, grand titre avec un mot en italique, surtitre de rubrique, cadre des
 champs), puis la feuille de chaque composant. Une page pose son en-tête par `PageHeader` : le surtitre (un
-compte), le titre, la recherche et les boutons à droite. Seul écart voulu : le contour des champs est plus
-foncé que les filets de la maquette, pour atteindre 3:1, le minimum d'un contour de champ (WCAG 1.4.11).
+compte), le titre, la recherche et les boutons à droite. Une recette sans photo montre une vignette teintée
+selon son type de plat (`--color-vignette-*` : plat, entrée, accompagnement, sucré). Seul écart voulu : le
+contour des champs est plus foncé que les filets de la maquette, pour atteindre 3:1, le minimum d'un contour
+de champ (WCAG 1.4.11).
 
 **Les polices de la charte sont servies par l'application.** DM Sans (texte), Bricolage Grotesque (titres) et
 Fraunces (mots en italique, cartes de restaurant) sont livrées dans `src/assets/fonts/`, sous licence OFL

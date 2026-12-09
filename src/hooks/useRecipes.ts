@@ -2,58 +2,52 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "./useToast";
 import { HttpError, isSessionExpired } from "../lib/http";
-import { ArticlesAPI } from "../api/articles";
-import type { Article } from "../types/ArticleType";
+import { RecipesAPI } from "../api/recipes";
+import type { FiltresRecettes } from "../api/recipes";
+import type { RecipeDetail, RecipeSummary } from "../types/RecipeType";
 
-interface ArticlesParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-}
-
-interface UseArticlesReturn {
-  articles: Article[];
+interface UseRecipesReturn {
+  recettes: RecipeSummary[];
   total: number;
   loading: boolean;
   error: string | null;
-  fetch: (params?: ArticlesParams) => Promise<void>;
+  fetch: (params?: FiltresRecettes) => Promise<void>;
 }
 
 /**
- * Charge la liste paginée des articles.
+ * Charge la liste paginée des recettes.
  *
  * État exposé :
- *   - articles : la page courante
- *   - total    : nombre total d'articles côté serveur, filtres compris
+ *   - recettes : la page courante
+ *   - total    : nombre total de recettes côté serveur, recherche et filtres compris
  *   - loading  : true pendant un appel réseau
  *   - error    : message du dernier chargement raté, null sinon. La vue le lit : une liste qui
  *                n'a pas pu être chargée ne doit pas s'afficher comme une liste vide
  *
  * Handler :
- *   - fetch(params?) : charge une page (page, limit, search)
+ *   - fetch(params?) : charge une page (page, limit, search et filtres)
  *
- * Les écritures (création, modification, suppression) passent par ArticlesAPI.
+ * Les écritures passent par RecipesAPI.
  * Nécessite d'être rendu dans l'arbre AuthProvider + ToastProvider.
  */
-export function useArticles(): UseArticlesReturn {
-  const [articles, setArticles] = useState<Article[]>([]);
+export function useRecipes(): UseRecipesReturn {
+  const [recettes, setRecettes] = useState<RecipeSummary[]>([]);
   const [total, setTotal] = useState(0);
-  // Vrai dès le montage : la liste se charge aussitôt, et le tableau ne doit jamais annoncer
-  // « aucun article » avant la première réponse.
+  // Vrai dès le montage : la liste se charge aussitôt, et l'écran ne doit jamais annoncer
+  // « aucune recette » avant la première réponse.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const { token } = useAuth();
   const { push } = useToast();
 
-  /* Le numéro de la dernière demande partie. Deux demandes se suivent de près (une recherche
-     tapée vite, deux pages feuilletées) et leurs réponses n'arrivent pas forcément dans l'ordre :
-     seule la réponse de la DERNIÈRE demande s'affiche. Sans cette garde, le tableau montrerait
-     les résultats d'une recherche que le champ ne porte plus. */
+  /* Le numéro de la dernière demande partie : seule la réponse de la DERNIÈRE s'affiche. Une
+     recherche tapée vite, ou deux filtres choisis coup sur coup, lancent deux demandes dont les
+     réponses n'arrivent pas forcément dans l'ordre (useFoods). */
   const derniereDemande = useRef(0);
 
   const fetch = useCallback(
-    async (params?: ArticlesParams) => {
+    async (params?: FiltresRecettes) => {
       if (!token) return;
       derniereDemande.current += 1;
       const demande = derniereDemande.current;
@@ -61,15 +55,15 @@ export function useArticles(): UseArticlesReturn {
       setLoading(true);
       setError(null);
       try {
-        const res = await ArticlesAPI.getAll(token, params);
+        const res = await RecipesAPI.getAll(token, params);
         if (perimee()) return;
-        setArticles(res.data);
+        setRecettes(res.data);
         setTotal(res.total);
       } catch (err) {
         if (perimee()) return;
         // Un 401 ferme déjà la session (AuthContext) : pas de toast par-dessus la déconnexion.
         if (!isSessionExpired(err)) {
-          const msg = "Erreur lors du chargement des articles.";
+          const msg = "Erreur lors du chargement des recettes.";
           setError(msg);
           push({ variant: "error", message: msg });
         }
@@ -81,31 +75,31 @@ export function useArticles(): UseArticlesReturn {
     [token, push]
   );
 
-  return { articles, total, loading, error, fetch };
+  return { recettes, total, loading, error, fetch };
 }
 
-const CHARGEMENT_RATE = "Erreur lors du chargement de l'article.";
+const CHARGEMENT_RATE = "Erreur lors du chargement de la recette.";
 
-interface UseArticleReturn {
-  article: Article | null;
+interface UseRecipeReturn {
+  recette: RecipeDetail | null;
   loading: boolean;
-  // Message du dernier chargement raté (panne), null sinon ; un article absent n'en est pas un.
+  // Message du dernier chargement raté (panne), null sinon ; une recette absente n'en est pas une.
   error: string | null;
   // Remplace la fiche en mémoire par la réponse du serveur, après un enregistrement.
-  setArticle: (article: Article) => void;
+  setRecette: (recette: RecipeDetail) => void;
 }
 
 /**
- * Charge UN article, pour sa fiche.
+ * Charge UNE recette, ses lignes et ce qu'elle contient, pour sa fiche et sa modification.
  *
- * `loading` vaut true dès le montage et jusqu'à la réponse : la fiche affiche son chargement
- * AVANT de pouvoir dire « introuvable ». Un article absent (404), ou une adresse dont
- * l'identifiant est mal formé (400), laisse `article` à null sans toast : c'est la fiche qui le
- * dit. Une panne (500, réseau) pose `error` : la fiche dit alors que l'article n'a pas pu être
- * chargé, et non qu'il n'existe pas.
+ * `loading` vaut true dès le montage et jusqu'à la réponse : l'écran affiche son chargement
+ * AVANT de pouvoir dire « introuvable ». Une recette absente (404), ou une adresse dont
+ * l'identifiant est mal formé (400), laisse `recette` à null sans toast : c'est l'écran qui le
+ * dit. Une panne (500, réseau) pose `error` : l'écran dit alors que la recette n'a pas pu être
+ * chargée, et non qu'elle n'existe pas (useFood).
  */
-export function useArticle(id: string | undefined): UseArticleReturn {
-  const [article, setArticle] = useState<Article | null>(null);
+export function useRecipe(id: string | undefined): UseRecipeReturn {
+  const [recette, setRecette] = useState<RecipeDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,11 +113,11 @@ export function useArticle(id: string | undefined): UseArticleReturn {
       setLoading(true);
       setError(null);
       try {
-        const res = await ArticlesAPI.getById(token, id);
-        if (!abandonne) setArticle(res);
+        const res = await RecipesAPI.getById(token, id);
+        if (!abandonne) setRecette(res);
       } catch (err) {
         if (abandonne) return;
-        setArticle(null);
+        setRecette(null);
         const introuvable = err instanceof HttpError && (err.status === 404 || err.status === 400);
         if (!introuvable && !isSessionExpired(err)) {
           setError(CHARGEMENT_RATE);
@@ -140,5 +134,5 @@ export function useArticle(id: string | undefined): UseArticleReturn {
     };
   }, [token, id, push]);
 
-  return { article, loading, error, setArticle };
+  return { recette, loading, error, setRecette };
 }

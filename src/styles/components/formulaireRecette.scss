@@ -1,0 +1,175 @@
+@use '../../assets/config/global' as *;
+
+/* Le formulaire d'une recette (FormulaireRecette, ChampsIngredients, ChampsEtapes,
+   ChampsEtiquettes) : une carte par partie, comme « Ajouter une recette » de la maquette, puis les
+   boutons. Une seule colonne, assez étroite pour se lire d'un trait sur un grand écran. */
+.formulaire-recette {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+  width: 100%;
+  max-width: 880px;
+  font-family: $font-base;
+}
+
+.formulaire-recette__carte {
+  @include carte;
+  padding: $space-xl;
+  gap: $space-m;
+  min-width: 0;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-l $space-m;
+  }
+}
+
+.formulaire-recette__titre {
+  @include titre-de-section;
+}
+
+// Des champs côte à côte, qui se replient selon la place.
+.formulaire-recette__rangee {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  align-items: start;
+  gap: $space-s $space-m;
+}
+
+// L'interrupteur, à la hauteur des champs de sa rangée (sous leur libellé).
+.formulaire-recette__interrupteur {
+  display: flex;
+  align-items: center;
+  min-height: $hauteur-champ;
+  margin-top: $space-l;
+
+  @media (max-width: $breakpoint-mobile) {
+    margin-top: 0;
+  }
+}
+
+.formulaire-recette__aide {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.formulaire-recette__erreur {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-errorText);
+}
+
+/* ==========================================
+   Les lignes d'une liste (un ingrédient, une étape) : un cadre au filet, son nom et son menu en
+   tête, puis ses champs.
+   ========================================== */
+.formulaire-recette__lignes {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+}
+
+.formulaire-recette__ligne {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+  padding: $space-m;
+  border: 1px solid var(--color-border);
+  border-radius: $radius-l;
+}
+
+.formulaire-recette__tete-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-s;
+}
+
+.formulaire-recette__nom-ligne {
+  margin: 0;
+  min-width: 0;
+  font-family: $font-title;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+// La quantité, l'unité et la taille côte à côte ; la précision sur toute la largeur.
+.formulaire-recette__champs-ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  align-items: start;
+  gap: $space-s $space-m;
+
+  > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.formulaire-recette__minuteur {
+  max-width: 280px;
+}
+
+.formulaire-recette__ajout {
+  display: flex;
+}
+
+/* ==========================================
+   Les étiquettes, en pastilles vert pâle comme la maquette, puis la saisie d'une nouvelle.
+   ========================================== */
+.formulaire-recette__etiquettes {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+}
+
+.formulaire-recette__pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.formulaire-recette__pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 12px;
+  border-radius: $radius-pill;
+  background: var(--color-primary-light);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary-strong);
+}
+
+.formulaire-recette__nouvelle-etiquette {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-s;
+  max-width: 360px;
+
+  > :first-child {
+    align-self: stretch;
+  }
+}
+
+/* ==========================================
+   Les boutons, sous la dernière carte.
+   ========================================== */
+.formulaire-recette__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-s $space-m;
+
+  .formulaire-recette__erreur {
+    flex: 1 1 100%;
+    text-align: right;
+  }
+}

@@ -1,0 +1,221 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.recette-detail {
+  @include coquille-page;
+  // Le body global n'impose aucune police : on la pose ici pour tout le texte de la vue.
+  font-family: $font-base;
+}
+
+/* ==========================================
+   Le haut de la fiche : la vignette à gauche, l'en-tête à droite ; l'une sous l'autre sous
+   l'ordinateur portable.
+   ========================================== */
+.rd-haut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: $space-m;
+
+  @media (max-width: $breakpoint-laptop) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// La vignette de la carte de la liste, en grand (carteRecette.scss) : la photo prendra sa place.
+.rd-vignette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  border-radius: $radius-xl;
+
+  svg {
+    stroke-width: 1.6;
+    width: 160px;
+    height: 160px;
+  }
+
+  @media (max-width: $breakpoint-laptop) {
+    min-height: 160px;
+
+    svg {
+      width: 96px;
+      height: 96px;
+    }
+  }
+
+  @media (max-width: $breakpoint-tablet) {
+    border-radius: $radius-l;
+  }
+}
+
+.rd-vignette--plat {
+  background: var(--color-vignette-plat);
+  color: var(--color-errorText);
+}
+
+.rd-vignette--entree {
+  background: var(--color-vignette-entree);
+  color: var(--color-primary);
+}
+
+.rd-vignette--accompagnement {
+  background: var(--color-vignette-accompagnement);
+  color: var(--color-warningText);
+}
+
+.rd-vignette--sucre {
+  background: var(--color-vignette-sucre);
+  color: var(--color-errorText);
+}
+
+/* ==========================================
+   L'en-tête : les pastilles, le titre et sa suite en italique, les grands chiffres, les macros
+   et les actions.
+   ========================================== */
+.rd-tete {
+  @include carte;
+  padding: $space-xl;
+  gap: $space-l;
+  min-width: 0;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-l $space-m;
+    gap: $space-m;
+  }
+}
+
+.rd-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rd-titre {
+  @include titre-de-page;
+  overflow-wrap: anywhere;
+
+  // Ce qui suit la première virgule passe à la ligne, en italique (titreEnDeuxTemps).
+  em {
+    display: block;
+  }
+}
+
+.rd-description {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+/* Les grands chiffres, en pavés crème, le chiffre au-dessus de son libellé, comme les valeurs de
+   la fiche d'un aliment (carteAliment.scss) ; l'énergie en tomate. */
+.rd-paves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: $space-s;
+  margin: 0;
+}
+
+.rd-pave {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+  padding: $space-m;
+  background: var(--color-bg);
+  border-radius: $radius-l;
+
+  dt {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-family: $font-title;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+}
+
+.rd-pave--energie dd {
+  color: var(--color-accent-text);
+}
+
+// Les macros d'une portion, chaque chiffre dans sa teinte, comme la maquette.
+.rd-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs $space-m;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--color-text);
+
+  strong {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rd-macro--protein_100g strong {
+  color: var(--color-primary);
+}
+
+.rd-macro--carbs_100g strong {
+  color: var(--color-accent-text);
+}
+
+.rd-macro--fat_100g strong {
+  color: var(--color-warningText);
+}
+
+.rd-avertissement {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-warningText);
+}
+
+.rd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+}
+
+/* ==========================================
+   Les cartes : les ingrédients à gauche, la préparation, plus large, à droite ; l'une sous
+   l'autre sous l'ordinateur portable.
+   ========================================== */
+.rd-cartes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: $space-m;
+
+  @media (max-width: $breakpoint-laptop) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rd-vide {
+  margin: 0;
+  padding: $space-l 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

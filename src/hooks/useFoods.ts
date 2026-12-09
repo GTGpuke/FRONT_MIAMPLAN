@@ -48,7 +48,7 @@ export function useFoods(): UseFoodsReturn {
 
   /* Le numéro de la dernière demande partie : seule la réponse de la DERNIÈRE s'affiche. Une
      recherche tapée vite lance deux demandes dont les réponses n'arrivent pas forcément dans
-     l'ordre (useArticles). */
+     l'ordre. */
   const derniereDemande = useRef(0);
 
   const fetch = useCallback(

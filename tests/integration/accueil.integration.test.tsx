@@ -10,7 +10,7 @@ import {
   reinitialiserNavigateur,
 } from "./banc";
 import { creerServeur, type ServeurFactice } from "./serveurFactice";
-import { tiretsCadratinsDePonctuation, unePageDArticles } from "./gabarits";
+import { tiretsCadratinsDePonctuation, unePageDeRecettes } from "./gabarits";
 
 // Tests d'INTÉGRATION de l'accueil, « Aujourd'hui » (src/views/Accueil.tsx), et de la coquille de
 // l'application (src/App.tsx) : la barre de navigation et le menu du compte, autour des pages.
@@ -54,15 +54,17 @@ describe("page d'accueil", () => {
     ).toBeInTheDocument();
   });
 
-  itIntegration("mène aux articles", async () => {
-    serveur.get(/\/api\/articles(\?|$)/, unePageDArticles());
+  itIntegration("mène aux recettes", async () => {
+    serveur.get(/\/api\/recipes(\?|$)/, unePageDeRecettes());
     monterApplication({ url: "/" });
 
-    await userEvent.click(await screen.findByRole("button", { name: "Voir les articles" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Voir les recettes" }));
 
-    expect(await screen.findByRole("heading", { name: "Articles", level: 1 })).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/articles");
-    expect(await screen.findByText("Stylo bille bleu")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Mes recettes", level: 1 })
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/recettes");
+    expect(await screen.findByText("Dahl de lentilles corail, au lait de coco")).toBeInTheDocument();
   });
 
   itIntegration("mène à la gestion des administrateurs", async () => {
@@ -103,7 +105,7 @@ describe("coquille de l'application", () => {
     const titre = await screen.findByRole("heading", { name: "Aujourd'hui", level: 1 });
     expect(lienDeLaBarre("Aujourd'hui")).toHaveClass("active");
     expect(lienDeLaBarre("Aujourd'hui")).toHaveAttribute("aria-current", "page");
-    expect(lienDeLaBarre("Articles")).not.toHaveClass("active");
+    expect(lienDeLaBarre("Recettes")).not.toHaveClass("active");
     expect(avatarDuCompte()).toHaveAccessibleName("Compte de Camille Rousseau");
     expect(avatarDuCompte()).toHaveTextContent("CR");
     /* La barre en tête puis la page, dans la même zone qui défile. L'en-tête de page porte aussi
@@ -115,15 +117,17 @@ describe("coquille de l'application", () => {
   });
 
   itIntegration("un onglet mène à sa page et s'y marque actif", async () => {
-    serveur.get(/\/api\/articles(\?|$)/, unePageDArticles());
+    serveur.get(/\/api\/recipes(\?|$)/, unePageDeRecettes());
     monterApplication({ url: "/" });
     await screen.findByRole("heading", { name: "Aujourd'hui", level: 1 });
 
-    await userEvent.click(lienDeLaBarre("Articles"));
+    await userEvent.click(lienDeLaBarre("Recettes"));
 
-    expect(await screen.findByRole("heading", { name: "Articles", level: 1 })).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/articles");
-    expect(lienDeLaBarre("Articles")).toHaveClass("active");
+    expect(
+      await screen.findByRole("heading", { name: "Mes recettes", level: 1 })
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/recettes");
+    expect(lienDeLaBarre("Recettes")).toHaveClass("active");
     expect(lienDeLaBarre("Aujourd'hui")).not.toHaveClass("active");
   });
 

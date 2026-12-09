@@ -114,3 +114,10 @@ describe("variante discrète", () => {
     expect(screen.getByRole("button", { name: "Fiche" })).toHaveClass("btn--ghost", "btn--sm");
   });
 });
+
+describe("variante d'appel à l'action", () => {
+  it("porte la classe cta, celle du bouton « + Recette » de la barre", () => {
+    render(<Button title="Recette" variant="cta" size="sm" />);
+    expect(screen.getByRole("button", { name: "Recette" })).toHaveClass("btn--cta", "btn--sm");
+  });
+});

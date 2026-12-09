@@ -17,9 +17,8 @@ import type { Food, FoodDetail } from "../types/FoodType";
 import "../styles/views/Aliments.scss";
 
 /* LA LISTE DES ALIMENTS : ceux de la table Ciqual et les aliments personnels, cherchés par leur nom
-   sans tenir compte des accents. Elle suit le patron de la liste des articles (views/Articles.tsx) :
-   recherche et page dans l'adresse, chargement avant tout « aucun », panne distincte d'une liste
-   vide. Sa disposition est celle de « Mes recettes » dans la maquette : le compte, le titre, la
+   sans tenir compte des accents. Elle suit le patron des listes : recherche et page dans
+   l'adresse, chargement avant tout « aucun », panne distincte d'une liste vide. Sa disposition est celle de « Mes recettes » dans la maquette : le compte, le titre, la
    recherche et l'ajout en tête, la liste dans sa carte. Un aliment créé ouvre aussitôt sa fiche,
    où s'ajoutent ses conversions. */
 
@@ -41,7 +40,7 @@ export default function Aliments() {
   // ── Fenêtre de création ──────────────────────────────────────────
   const [createOpen, setCreateOpen] = useState(false);
 
-  // Une page au-delà de la dernière ramène à la dernière (Articles).
+  // Une page au-delà de la dernière ramène à la dernière.
   const dernierePage = Math.max(1, Math.ceil(total / LIMIT));
   if (!loading && !error && page > dernierePage) setPage(dernierePage);
 
@@ -61,7 +60,7 @@ export default function Aliments() {
     setSearchParams(p, { replace: true });
   }, [page, debouncedSearch, setSearchParams]);
 
-  // Seule une recherche MODIFIÉE ramène en page 1 (Articles).
+  // Seule une recherche MODIFIÉE ramène en page 1.
   useEffect(() => {
     if (search === debouncedSearch) return;
     const t = setTimeout(() => {
@@ -85,7 +84,7 @@ export default function Aliments() {
 
   const columns: DataTableColumn<Food>[] = [
     {
-      /* Le nom ouvre la fiche par un VRAI LIEN, qui arrête son propre clic (Articles). Sa source
+      /* Le nom ouvre la fiche par un VRAI LIEN, qui arrête son propre clic. Sa source
          le suit en pastille, comme les étiquettes d'une recette de la maquette : les trois
          colonnes tiennent sur un téléphone sans défiler. */
       key: "name",

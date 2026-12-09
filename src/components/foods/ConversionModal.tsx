@@ -45,6 +45,9 @@ interface ConversionModalProps {
   alimentId: string;
   // La conversion à modifier ; null pour en ajouter une.
   conversion: FoodConversion | null;
+  /* Pour un ajout, l'unité déjà choisie : celle d'un ingrédient de recette dont le poids manque
+     (CarteIngredients). Sans elle, l'unité reste à choisir. */
+  unitePrevue?: { unit: Unite; size: Taille | null };
   // La conversion telle que le serveur l'a enregistrée.
   onSaved: (conversion: FoodConversion) => void;
 }
@@ -55,6 +58,7 @@ export function ConversionModal({
   token,
   alimentId,
   conversion,
+  unitePrevue,
   onSaved,
 }: ConversionModalProps) {
   const { push } = useToast();
@@ -63,13 +67,16 @@ export function ConversionModal({
   const [erreurs, setErreurs] = useState<ErreursConversion>({});
   const [saving, setSaving] = useState(false);
 
-  // La fenêtre repart, à chaque ouverture, de la conversion visée ou d'une saisie vide.
+  // La fenêtre repart, à chaque ouverture, de la conversion visée, de l'unité prévue ou d'une
+  // saisie vide.
   useOuverture(isOpen, () => {
-    setSaisie(
-      conversion
-        ? { unit: conversion.unit, size: conversion.size ?? "", grams: String(conversion.grams) }
-        : SAISIE_CONVERSION_VIDE
-    );
+    if (conversion) {
+      setSaisie({ unit: conversion.unit, size: conversion.size ?? "", grams: String(conversion.grams) });
+    } else if (unitePrevue) {
+      setSaisie({ unit: unitePrevue.unit, size: unitePrevue.size ?? "", grams: "" });
+    } else {
+      setSaisie(SAISIE_CONVERSION_VIDE);
+    }
     setErreurs({});
   });
 

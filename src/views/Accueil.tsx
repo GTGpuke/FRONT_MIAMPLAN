@@ -21,7 +21,7 @@ export default function Accueil() {
           Bienvenue dans {NOM_APPLICATION}. Le menu du jour s'affichera bientôt ici.
         </p>
         <div className="accueil__actions">
-          <Button title="Voir les articles" size="sm" onClick={() => navigate("/articles")} />
+          <Button title="Voir les recettes" size="sm" onClick={() => navigate("/recettes")} />
           <Button
             title="Gérer les administrateurs"
             variant="secondary"

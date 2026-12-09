@@ -11,7 +11,7 @@ export function useFilAriane() {
 }
 
 /**
- * Donne son titre à la page affichée dans la frise (nom de l'article, de la fiche…), dès qu'il
+ * Donne son titre à la page affichée dans la frise (titre de la recette, nom de l'aliment…), dès qu'il
  * est connu. Avec `chemin`, nomme une autre étape du chemin, sans remplacer le titre que sa
  * propre page lui a donné : une sous-page ouverte directement nomme ainsi sa fiche parente.
  */

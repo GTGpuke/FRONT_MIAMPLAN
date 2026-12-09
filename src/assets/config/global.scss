@@ -31,6 +31,11 @@ $color-potiron: #F2A541;
 $color-tomate: #B8321D;
 // Pêche : le fond d'une erreur.
 $color-peche: #FCE6D9;
+// Menthe, maïs et rose : avec le potiron, les fonds des vignettes de recette, un par famille de
+// plat (la maquette). Sous une icône décorative seulement, jamais sous un texte.
+$color-menthe: #BFDCCB;
+$color-mais: #EDDFB0;
+$color-rose: #F4B9A8;
 // Blanc pur : les surfaces, et le texte posé sur le vert poireau ou la tomate.
 $color-white: #FFFFFF;
 
@@ -145,6 +150,13 @@ $hauteur-champ: 46px;
   --color-accent: #{$color-potiron};
   // L'accent en texte : les surtitres de rubrique, le grand chiffre de l'énergie (5,5:1 sur le crème).
   --color-accent-text: #{$color-tomate};
+  // L'appel à l'action de la barre du haut (bouton « cta », « + Recette »), sous un texte blanc (6:1).
+  --color-cta: #{$color-tomate};
+  // Les fonds des vignettes de recette, par famille de plat (teinteDe, lib/recipe.ts).
+  --color-vignette-plat: #{$color-potiron};
+  --color-vignette-entree: #{$color-menthe};
+  --color-vignette-accompagnement: #{$color-mais};
+  --color-vignette-sucre: #{$color-rose};
 
   /* Palette couleurs notifs. */
   // Succès.

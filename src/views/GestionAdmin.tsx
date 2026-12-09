@@ -21,7 +21,7 @@ import "../styles/views/GestionAdmin.scss";
 
 /* La liste des administrateurs. Créer, modifier et supprimer vivent chacun dans SA fenêtre
    (components/admins) : la page sait seulement laquelle est ouverte, et sur quelle ligne. Comme
-   pour les articles, la recherche et le tri vivent dans l'adresse : revenir à la liste la rend
+   pour les aliments, la recherche et le tri vivent dans l'adresse : revenir à la liste la rend
    telle qu'on l'a laissée, et un lien copié ouvre la même vue. */
 
 type SortKey = "name";

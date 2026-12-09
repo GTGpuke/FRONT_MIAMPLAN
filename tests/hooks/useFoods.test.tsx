@@ -1,5 +1,5 @@
 // Tests unitaires des hooks des aliments (src/hooks/useFoods.ts) : la liste paginée (useFoods) et
-// la fiche (useFood), avec le vrai AuthProvider et l'API remplacée. Ils suivent ceux des articles.
+// la fiche (useFood), avec le vrai AuthProvider et l'API remplacée.
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

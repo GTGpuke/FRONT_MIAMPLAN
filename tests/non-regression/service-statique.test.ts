@@ -191,7 +191,7 @@ describe("fichiers versionnés", () => {
 });
 
 describe("application à page unique", () => {
-  /* Le routage se fait dans le navigateur : une adresse rafraîchie (/articles/…) ne correspond à
+  /* Le routage se fait dans le navigateur : une adresse rafraîchie (/recettes/…) ne correspond à
      aucun fichier et doit retomber sur index.html, sinon F5 répond 404. */
   it("fait retomber toute adresse inconnue sur index.html", () => {
     expect(bloc("/")).toContain("try_files $uri $uri/ /index.html;");

@@ -12,7 +12,7 @@ import {
   revenir,
 } from "./banc";
 import { creerServeur, type ServeurFactice } from "./serveurFactice";
-import { ID_ARTICLE, unArticle, unePageDArticles } from "./gabarits";
+import { ID_RECETTE, uneFicheDeRecette, uneRecette, unePageDeRecettes } from "./gabarits";
 import { CLE_FRISE } from "../../src/lib/identite";
 
 /* Tests d'INTÉGRATION du retour et du fil des pages précédentes : le chemin réellement parcouru,
@@ -21,19 +21,22 @@ import { CLE_FRISE } from "../../src/lib/identite";
  * Vraie application, vrai routeur, vrai historique ; seul le serveur est doublé.
  *
  * Le repli d'un long fil (plus de quatre pages derrière soi) ne peut pas s'obtenir en parcourant
- * l'application, qui n'a que trois niveaux (accueil, liste, fiche) : il est éprouvé sur le composant
- * (tests/components/navigation/FilAriane.test.tsx). Les gardes de sortie et le retour d'un pas,
- * qu'aucun écran de l'application ne sollicite, le sont sur leurs hooks (tests/hooks/useFilAriane.test.tsx).
+ * l'application, qui n'a que quatre niveaux (accueil, liste, fiche, modification) : il est éprouvé
+ * sur le composant (tests/components/navigation/FilAriane.test.tsx). Les gardes de sortie, qu'aucun
+ * écran de l'application ne sollicite, le sont sur leurs hooks (tests/hooks/useFilAriane.test.tsx) ;
+ * le retour d'un pas, par les formulaires des recettes (recettes-formulaire.integration).
  */
 
-const LISTE = /\/api\/articles(\?|$)/;
-const URL_FICHE = `/articles/${ID_ARTICLE}`;
+const LISTE = /\/api\/recipes(\?|$)/;
+const URL_FICHE = `/recettes/${ID_RECETTE}`;
+// Le titre de la recette, tel que la carte et la fiche l'écrivent.
+const TITRE = "Dahl de lentilles corail, au lait de coco";
 
 let serveur: ServeurFactice;
 
-function installerArticles(total = 1) {
-  serveur.get(LISTE, unePageDArticles([unArticle()], { total }));
-  serveur.get(`/api/articles/${ID_ARTICLE}`, unArticle());
+function installerRecettes(total = 1) {
+  serveur.get(LISTE, unePageDeRecettes([uneRecette()], { total }));
+  serveur.get(`/api/recipes/${ID_RECETTE}`, uneFicheDeRecette());
 }
 
 function installerAdmins() {
@@ -54,15 +57,15 @@ function filStocke(): Array<{ url: string; titre: string | null; defilement: num
 }
 
 async function ouvrirLaFicheDepuisLaListe() {
-  await userEvent.click(await screen.findByText("Stylo bille bleu"));
-  await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+  await userEvent.click(await screen.findByText(TITRE));
+  await screen.findByRole("heading", { name: TITRE, level: 1 });
 }
 
 async function attendreLaListe() {
   await waitFor(() => {
-    expect(window.location.pathname).toBe("/articles");
+    expect(window.location.pathname).toBe("/recettes");
   });
-  await screen.findByText("Stylo bille bleu");
+  await screen.findByText(TITRE);
 }
 
 beforeEach(() => {
@@ -75,13 +78,13 @@ afterEach(() => {
 
 describe("le chemin parcouru", () => {
   itIntegration("une fiche ouverte directement remonte à son parent logique", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: URL_FICHE });
 
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
     // Le fil se lit d'abord : aucun lien, un nom n'y ramène qu'au double-clic.
     const fil = await frise();
-    expect(fil.textContent).toBe("Articles");
+    expect(fil.textContent).toBe("Recettes");
     expect(within(fil).queryAllByRole("link")).toHaveLength(0);
 
     await revenir();
@@ -91,23 +94,23 @@ describe("le chemin parcouru", () => {
   });
 
   itIntegration("une page des onglets ouverte directement n'a rien derrière elle", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles" });
+    installerRecettes();
+    monterApplication({ url: "/recettes" });
 
-    await screen.findByText("Stylo bille bleu");
+    await screen.findByText(TITRE);
     expect(screen.queryByRole("navigation", { name: "Pages précédentes" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Retour" })).toBeNull();
-    expect(filStocke().map((etape) => etape.url)).toEqual(["/articles"]);
+    expect(filStocke().map((etape) => etape.url)).toEqual(["/recettes"]);
   });
 
   itIntegration("revenir rend la liste avec sa recherche et sa page, et à sa hauteur", async () => {
-    installerArticles(25);
-    monterApplication({ url: "/articles?page=2&search=stylo" });
+    installerRecettes(60);
+    monterApplication({ url: "/recettes?page=2&search=dahl" });
 
     await ouvrirLaFicheDepuisLaListe();
     await revenir();
     await attendreLaListe();
-    expect(window.location.search).toBe("?page=2&search=stylo");
+    expect(window.location.search).toBe("?page=2&search=dahl");
     // La liste est descendue, puis quittée : sa hauteur est notée au départ.
     defiler(380);
 
@@ -117,27 +120,27 @@ describe("le chemin parcouru", () => {
 
     await revenir();
     await attendreLaListe();
-    expect(window.location.search).toBe("?page=2&search=stylo");
+    expect(window.location.search).toBe("?page=2&search=dahl");
     await waitFor(() => {
       expect(zone().scrollTop).toBe(380);
     });
     // La liste est redemandée telle qu'elle était : même page, même recherche.
     const dernier = serveur.appels.filter((a) => LISTE.test(a.url)).at(-1);
     expect(dernier?.url).toContain("page=2");
-    expect(dernier?.url).toContain("search=stylo");
-    expect(screen.getByLabelText("Rechercher un article (nom, référence)")).toHaveValue("stylo");
+    expect(dernier?.url).toContain("search=dahl");
+    expect(screen.getByLabelText("Rechercher une recette ou un ingrédient")).toHaveValue("dahl");
   });
 
   /* Un nom du fil ramène à sa page, de plusieurs pages en arrière si besoin, mais au double-clic
      seulement : « Retour » reste le geste direct, d'une page à la fois. */
   itIntegration("un nom du fil ramène plusieurs pages en arrière, au double-clic seulement", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: "/" });
 
-    await userEvent.click(await screen.findByRole("button", { name: "Voir les articles" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Voir les recettes" }));
     expect((await frise()).textContent).toBe("Aujourd'hui");
     await ouvrirLaFicheDepuisLaListe();
-    expect((await frise()).textContent).toBe("Aujourd'huiArticles");
+    expect((await frise()).textContent).toBe("Aujourd'huiRecettes");
 
     // Un clic simple laisse la page en place.
     const nom = within(await frise()).getByText("Aujourd'hui");
@@ -155,9 +158,9 @@ describe("le chemin parcouru", () => {
   });
 
   itIntegration("« Retour » ne remonte que d'une page à la fois", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: "/" });
-    await userEvent.click(await screen.findByRole("button", { name: "Voir les articles" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Voir les recettes" }));
     await ouvrirLaFicheDepuisLaListe();
 
     await revenir();
@@ -172,11 +175,11 @@ describe("le chemin parcouru", () => {
   });
 
   itIntegration("la barre de navigation fait repartir le chemin de zéro", async () => {
-    installerArticles();
+    installerRecettes();
     installerAdmins();
     monterApplication({ url: URL_FICHE });
 
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
     await frise();
     await choisirDansLeCompte("Gestion Admin");
 
@@ -184,16 +187,16 @@ describe("le chemin parcouru", () => {
     expect(filStocke().map((etape) => etape.url)).toEqual(["/gestion-admin"]);
 
     // Même vers une page déjà parcourue : la barre ne « revient » pas, elle recommence.
-    await userEvent.click(lienDeLaBarre("Articles"));
-    await screen.findByText("Stylo bille bleu");
+    await userEvent.click(lienDeLaBarre("Recettes"));
+    await screen.findByText(TITRE);
     expect(screen.queryByRole("navigation", { name: "Pages précédentes" })).toBeNull();
-    expect(filStocke().map((etape) => etape.url)).toEqual(["/articles"]);
+    expect(filStocke().map((etape) => etape.url)).toEqual(["/recettes"]);
   });
 
   itIntegration("le profil, par le menu du compte, fait aussi repartir le chemin de zéro", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: URL_FICHE });
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
 
     await choisirDansLeCompte("Mon profil");
 
@@ -202,34 +205,34 @@ describe("le chemin parcouru", () => {
   });
 
   itIntegration("un rechargement garde le chemin, et une frise abîmée repart de la page", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles?search=stylo" });
+    installerRecettes();
+    monterApplication({ url: "/recettes?search=dahl" });
     await ouvrirLaFicheDepuisLaListe();
 
     // F5 : le stockage de session survit, le fil aussi, et le retour rend la liste recherchée.
     rechargerLaPage();
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
-    expect((await frise()).textContent).toBe("Articles");
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
+    expect((await frise()).textContent).toBe("Recettes");
     await revenir();
     await attendreLaListe();
-    expect(window.location.search).toBe("?search=stylo");
+    expect(window.location.search).toBe("?search=dahl");
 
     // Une valeur illisible dans le stockage : le fil repart de la page et de son parent logique,
     // et le retour mène à la liste par son adresse, sans la recherche qu'il ne connaît plus.
     await ouvrirLaFicheDepuisLaListe();
     sessionStorage.setItem(CLE_FRISE, "{abîmée");
     rechargerLaPage();
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
-    expect((await frise()).textContent).toBe("Articles");
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
+    expect((await frise()).textContent).toBe("Recettes");
     await revenir();
     await attendreLaListe();
     expect(window.location.search).toBe("");
   });
 
   itIntegration("le défilement de la page affichée est retenu quand l'onglet se ferme", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: URL_FICHE });
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
 
     defiler(260);
     window.dispatchEvent(new Event("pagehide"));
@@ -243,11 +246,11 @@ describe("le chemin parcouru", () => {
 
 describe("le retour et l'avance du navigateur", () => {
   itIntegration("le retour du navigateur reprend le chemin à la page retrouvée", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: "/" });
-    await userEvent.click(await screen.findByRole("button", { name: "Voir les articles" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Voir les recettes" }));
     await ouvrirLaFicheDepuisLaListe();
-    expect((await frise()).textContent).toBe("Aujourd'huiArticles");
+    expect((await frise()).textContent).toBe("Aujourd'huiRecettes");
 
     window.history.back();
 
@@ -258,20 +261,20 @@ describe("le retour et l'avance du navigateur", () => {
   /* Après un retour, l'avance du navigateur ramène à une page que le chemin ne connaît plus :
      rien ne dit d'où l'on vient, le chemin repart de la page et de son parent logique. */
   itIntegration("l'avance du navigateur vers une page oubliée repart de son parent logique", async () => {
-    installerArticles();
+    installerRecettes();
     monterApplication({ url: "/" });
-    await userEvent.click(await screen.findByRole("button", { name: "Voir les articles" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Voir les recettes" }));
     await ouvrirLaFicheDepuisLaListe();
 
     window.history.back();
     await attendreLaListe();
     window.history.forward();
 
-    await screen.findByRole("heading", { name: "Stylo bille bleu", level: 1 });
+    await screen.findByRole("heading", { name: TITRE, level: 1 });
     await waitFor(() => {
-      expect(filStocke().map((etape) => etape.url)).toEqual(["/articles", URL_FICHE]);
+      expect(filStocke().map((etape) => etape.url)).toEqual(["/recettes", URL_FICHE]);
     });
-    expect((await frise()).textContent).toBe("Articles");
+    expect((await frise()).textContent).toBe("Recettes");
   });
 });
 
@@ -304,14 +307,14 @@ describe("la restauration du défilement", () => {
     page.allonger(100);
     await revenir();
     await waitFor(() => {
-      expect(window.location.pathname).toBe("/articles");
+      expect(window.location.pathname).toBe("/recettes");
     });
   }
 
   itIntegration("attend que la page soit assez longue pour reprendre sa position", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles" });
-    await screen.findByText("Stylo bille bleu");
+    installerRecettes();
+    monterApplication({ url: "/recettes" });
+    await screen.findByText(TITRE);
     const page = zoneBornee();
 
     await partirPuisRevenir(page);
@@ -324,9 +327,9 @@ describe("la restauration du défilement", () => {
   });
 
   itIntegration("cède dès que la personne fait défiler elle-même", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles" });
-    await screen.findByText("Stylo bille bleu");
+    installerRecettes();
+    monterApplication({ url: "/recettes" });
+    await screen.findByText(TITRE);
     const page = zoneBornee();
 
     await partirPuisRevenir(page);
@@ -337,9 +340,9 @@ describe("la restauration du défilement", () => {
   });
 
   itIntegration("cède aussi au toucher et au clavier", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles" });
-    await screen.findByText("Stylo bille bleu");
+    installerRecettes();
+    monterApplication({ url: "/recettes" });
+    await screen.findByText(TITRE);
     const page = zoneBornee();
 
     await partirPuisRevenir(page);
@@ -357,9 +360,9 @@ describe("la restauration du défilement", () => {
   });
 
   itIntegration("abandonne une restauration en cours quand on repart ailleurs", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles" });
-    await screen.findByText("Stylo bille bleu");
+    installerRecettes();
+    monterApplication({ url: "/recettes" });
+    await screen.findByText(TITRE);
     const page = zoneBornee();
 
     await partirPuisRevenir(page);
@@ -374,9 +377,9 @@ describe("la restauration du défilement", () => {
   });
 
   itIntegration("n'insiste pas au-delà de son délai", async () => {
-    installerArticles();
-    monterApplication({ url: "/articles" });
-    await screen.findByText("Stylo bille bleu");
+    installerRecettes();
+    monterApplication({ url: "/recettes" });
+    await screen.findByText(TITRE);
     const page = zoneBornee();
 
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -392,9 +395,9 @@ describe("la restauration du défilement", () => {
   });
 
   itIntegration("ne laisse aucune restauration en cours quand l'application se ferme", async () => {
-    installerArticles();
-    const rendu = monterApplication({ url: "/articles" });
-    await screen.findByText("Stylo bille bleu");
+    installerRecettes();
+    const rendu = monterApplication({ url: "/recettes" });
+    await screen.findByText(TITRE);
     const page = zoneBornee();
     await partirPuisRevenir(page);
     const zoneQuittee = zone();

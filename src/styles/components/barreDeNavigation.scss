@@ -69,6 +69,14 @@
   }
 }
 
+// À droite : le bouton « + Recette », puis le menu du compte.
+.barre-nav__droite {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $space-m;
+}
+
 // L'icône ne sert qu'aux onglets du bas, sur tablette et téléphone.
 .barre-nav__icone {
   display: none;

@@ -29,9 +29,9 @@ interface ButtonProps {
   disabled?: boolean;
   /* « ghost » : discret au repos (ni fond ni bordure visibles), franc au survol. Pour les
      boutons qui accompagnent une ligne de tableau sans se mettre devant elle.
-     « accent » : plein, dans le vert d'eau de la maison, dans les deux thèmes ; celui de l'écran
-     « Service indisponible ». */
-  variant?: "primary" | "secondary" | "text" | "danger" | "ghost" | "accent";
+     « accent » : plein, en potiron ; celui de l'écran « Service indisponible ».
+     « cta » : plein, en tomate ; l'appel à l'action de la barre du haut (« + Recette »). */
+  variant?: "primary" | "secondary" | "text" | "danger" | "ghost" | "accent" | "cta";
   size?: "sm" | "md" | "lg";
   className?: string;
   type?: "button" | "submit" | "reset";

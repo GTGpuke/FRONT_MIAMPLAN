@@ -9,7 +9,7 @@ import {
   monterApplication,
   reinitialiserNavigateur,
 } from "./banc";
-import { reponseRetenue, unePageDArticles } from "./gabarits";
+import { reponseRetenue, unePageDeRecettes } from "./gabarits";
 import { creerServeur, PROFIL_ADMIN, type ServeurFactice } from "./serveurFactice";
 
 /* Tests d'INTÉGRATION de la session : arrivée avec ou sans jeton, connexion, « se souvenir de
@@ -39,7 +39,7 @@ async function seConnecter(email = "camille.rousseau@exemple.invalid", motDePass
 
 describe("arrivée sur une route protégée", () => {
   itIntegration("sans session : l'écran de connexion s'affiche, et AUCUN appel n'est tenté", async () => {
-    monterApplication({ url: "/articles", session: "aucune" });
+    monterApplication({ url: "/recettes", session: "aucune" });
 
     expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
     expect(serveur.appels).toHaveLength(0);
@@ -150,16 +150,16 @@ describe("expiration de la session (401)", () => {
   });
 
   itIntegration("un 401 en cours de navigation ferme la session, sans toast d'erreur par-dessus", async () => {
-    serveur.echoue("GET", "/api/articles", 401, "Jeton invalide ou expiré.");
-    monterApplication({ url: "/articles", session: "onglet" });
+    serveur.echoue("GET", "/api/recipes", 401, "Jeton invalide ou expiré.");
+    monterApplication({ url: "/recettes", session: "onglet" });
 
     expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
     expect(
       screen.getByText("Ta session a expiré, reconnecte-toi.")
     ).toBeInTheDocument();
     expect(sessionStorage.getItem(CLE_JETON)).toBeNull();
-    // La déconnexion suffit : aucun « Erreur lors du chargement des articles. » ne s'y ajoute.
-    expect(screen.queryByText("Erreur lors du chargement des articles.")).toBeNull();
+    // La déconnexion suffit : aucun « Erreur lors du chargement des recettes. » ne s'y ajoute.
+    expect(screen.queryByText("Erreur lors du chargement des recettes.")).toBeNull();
   });
 
   itIntegration("après une expiration, une reconnexion rouvre l'application et efface l'avertissement", async () => {
@@ -419,9 +419,9 @@ describe("déconnexion", () => {
   });
 
   itIntegration("s'abandonne sans rien fermer", async () => {
-    serveur.get("/api/articles", unePageDArticles());
-    monterApplication({ url: "/articles", session: "locale" });
-    await screen.findByText("Stylo bille bleu");
+    serveur.get("/api/recipes", unePageDeRecettes());
+    monterApplication({ url: "/recettes", session: "locale" });
+    await screen.findByText("Dahl de lentilles corail, au lait de coco");
 
     await choisirDansLeCompte("Déconnexion");
     await screen.findByText("Ta session se ferme : il faudra te reconnecter pour revenir dans l'application.");
@@ -431,6 +431,6 @@ describe("déconnexion", () => {
       expect(screen.queryByText("Ta session se ferme : il faudra te reconnecter pour revenir dans l'application.")).toBeNull();
     });
     expect(localStorage.getItem(CLE_JETON)).toBe(JETON_DE_TEST);
-    expect(screen.getByText("Stylo bille bleu")).toBeInTheDocument();
+    expect(screen.getByText("Dahl de lentilles corail, au lait de coco")).toBeInTheDocument();
   });
 });

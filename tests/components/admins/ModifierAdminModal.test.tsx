@@ -109,7 +109,7 @@ describe("ModifierAdminModal", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  // Comme la fiche d'un article : rien ne se saisit pendant que l'envoi part.
+  // Comme toute fenêtre qui écrit : rien ne se saisit pendant que l'envoi part.
   it("désactive ses champs pendant l'enregistrement", async () => {
     modifier.mockReturnValue(new Promise(() => {}));
     await rendre();

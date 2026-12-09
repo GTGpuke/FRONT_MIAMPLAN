@@ -7,7 +7,7 @@ import "../../styles/components/select.scss";
 interface SelectOption {
   value: string;
   label: string;
-  /* Termes supplémentaires cherchables mais non affichés (ex. le code d'un article) : la
+  /* Termes supplémentaires cherchables mais non affichés (ex. le code d'un aliment) : la
      recherche du menu les compare en ignorant les espaces, un code copié d'ailleurs arrivant
      souvent segmenté. */
   keywords?: string;

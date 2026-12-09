@@ -23,11 +23,10 @@ import type { EntiteSuivie, EntreeHistorique } from "../../src/types/HistoriqueT
  * exigences s'y jouent : ne JAMAIS escamoter un champ qu'on ne sait pas nommer, et distinguer un
  * secret modifié d'un champ vide, qui se ressemblent à l'écran et ne veulent pas dire la même
  * chose.
- *
- * NON COUVERT, volontairement : la traduction d'une valeur technique (`if (VALEURS[valeur])` dans
- * formaterValeur). La table VALEURS est VIDE pour l'instant : aucune valeur ne peut y être
- * trouvée, la branche n'a pas de chemin tant qu'un projet n'y a pas rangé ses premiers statuts.
  */
+
+// Une ligne d'ingrédient telle que la trace la garde : le nom de l'aliment, pas son identifiant.
+const INGREDIENT = { food: "Lait", quantity: 20, unit: "cl", size: null, note: null };
 
 function entree(surcharges: Partial<EntreeHistorique> = {}): EntreeHistorique {
   return {
@@ -43,18 +42,24 @@ function entree(surcharges: Partial<EntreeHistorique> = {}): EntreeHistorique {
 }
 
 describe("libelleChamp", () => {
-  it("traduit les colonnes connues d'un article", () => {
-    expect(libelleChamp("article", "reference")).toBe("Référence");
-    expect(libelleChamp("article", "name")).toBe("Nom");
-    expect(libelleChamp("article", "price")).toBe("Prix");
-    expect(libelleChamp("article", "comment")).toBe("Commentaire");
-    expect(libelleChamp("article", "is_active")).toBe("Actif");
+  it("traduit les colonnes connues d'une recette, ses deux listes comprises", () => {
+    expect(libelleChamp("recipe", "title")).toBe("Titre");
+    expect(libelleChamp("recipe", "dish_type")).toBe("Type de plat");
+    expect(libelleChamp("recipe", "freezable")).toBe("Congelable");
+    expect(libelleChamp("recipe", "ingredients")).toBe("Ingrédients");
+    expect(libelleChamp("recipe", "steps")).toBe("Étapes");
+  });
+
+  // « 25 » ne dit pas s'il s'agit de minutes ou de jours : le libellé porte l'unité.
+  it("donne leur unité aux durées et aux jours de conservation", () => {
+    expect(libelleChamp("recipe", "prep_minutes")).toBe("Préparation (min)");
+    expect(libelleChamp("recipe", "fridge_days")).toBe("Au frigo (jours)");
   });
 
   /* TOLÉRANCE VOULUE : une colonne ajoutée demain s'affiche telle quelle. Un champ affiché
      bizarrement se remarque et se corrige ; un champ escamoté, jamais. */
   it("rend la clé brute quand elle n'est pas dans la table", () => {
-    expect(libelleChamp("article", "colonne_ajoutee_demain")).toBe("colonne_ajoutee_demain");
+    expect(libelleChamp("recipe", "colonne_ajoutee_demain")).toBe("colonne_ajoutee_demain");
   });
 
   // Le serveur peut suivre une entité avant que l'écran ne la connaisse : rien ne doit casser.
@@ -81,7 +86,13 @@ describe("formaterValeur", () => {
   it("met les dates au format français, et laisse le reste intact", () => {
     expect(formaterValeur("2026-09-28T12:00:00.000Z")).toMatch(/28\/09\/2026/);
     expect(formaterValeur("2026-09-28 08:00")).toMatch(/28\/09\/2026/);
-    expect(formaterValeur("Stylo bille bleu")).toBe("Stylo bille bleu");
+    expect(formaterValeur("Dahl de lentilles")).toBe("Dahl de lentilles");
+  });
+
+  // Un code rangé en base ne se lit pas : le type de plat s'écrit comme sur la fiche.
+  it("traduit le type de plat", () => {
+    expect(formaterValeur("main")).toBe("Plat");
+    expect(formaterValeur("breakfast")).toBe("Petit-déjeuner");
   });
 
   /* Une date SANS heure : lue comme un instant, elle tomberait à minuit en temps universel et
@@ -101,9 +112,34 @@ describe("formaterValeur", () => {
     expect(formaterValeur("2026-13-45T99:99")).toBe("2026-13-45T99:99");
   });
 
-  // Un objet volumineux n'est pas déplié : on dit qu'il y a quelque chose, ce qui suffit.
-  it("résume un objet sans le déplier", () => {
-    expect(formaterValeur([1, 2, 3])).toBe("3 élément(s)");
+  // Une liste se lit en entier : son compte des deux côtés de la flèche ne dirait rien.
+  it("écrit une liste simple, séparée par des virgules", () => {
+    expect(formaterValeur(["hiver", "rapide"])).toBe("hiver, rapide");
+    expect(formaterValeur([])).toBe("");
+  });
+
+  /* La trace garde le NOM de l'aliment. La précision suit l'aliment, sans quoi une modification
+     qui ne touche qu'elle s'écrirait pareil des deux côtés et disparaîtrait de l'écran. */
+  it("écrit chaque ingrédient avec sa quantité, son aliment et sa précision", () => {
+    expect(
+      formaterValeur([
+        { food: "Lentille corail, sèche", quantity: 200, unit: "g", size: null, note: null },
+        { food: "Oignon", quantity: 2, unit: "piece", size: "medium", note: "émincés" },
+      ])
+    ).toBe("200 g Lentille corail, sèche, 2 pièces moyennes Oignon (émincés)");
+  });
+
+  // Une étape est une phrase : les étapes se séparent par un point-virgule, numérotées.
+  it("numérote les étapes et donne leur minuteur", () => {
+    expect(
+      formaterValeur([
+        { text: "Rincer les lentilles.", timer_minutes: null },
+        { text: "Cuire.", timer_minutes: 20 },
+      ])
+    ).toBe("1. Rincer les lentilles. ; 2. Cuire. (20 min)");
+  });
+
+  it("signale un objet sans le déplier", () => {
     expect(formaterValeur({ a: 1 })).toBe("…");
   });
 });
@@ -129,7 +165,7 @@ describe("formaterValeur d'un montant", () => {
 
   it("n'unit jamais ce qui n'est pas un nombre", () => {
     expect(formaterValeur(true, true)).toBe("Oui");
-    expect(formaterValeur("Stylo", true)).toBe("Stylo");
+    expect(formaterValeur("Dahl", true)).toBe("Dahl");
     expect(formaterValeur(null, true)).toBe("");
   });
 });
@@ -224,15 +260,15 @@ describe("tonAction", () => {
 });
 
 describe("champsUtiles", () => {
-  /* Une liste réécrite avec le même nombre d'éléments donnerait « 2 élément(s) → 2 élément(s) »,
-     une ligne pour rien. */
+  /* Un aliment remplacé par un autre du même nom : la trace garde les noms, la ligne s'écrit
+     pareil des deux côtés, une ligne pour rien. */
   it("écarte un champ dont l'avant et l'après s'affichent pareil", () => {
     const champs = champsUtiles({
-      etiquettes: { avant: [1, 2], apres: [3, 4] },
-      comment: { avant: "a", apres: "b" },
+      ingredients: { avant: [INGREDIENT], apres: [INGREDIENT] },
+      description: { avant: "a", apres: "b" },
     });
 
-    expect(champs.map(([nom]) => nom)).toEqual(["comment"]);
+    expect(champs.map(([nom]) => nom)).toEqual(["description"]);
   });
 
   // Un secret a ses deux valeurs nulles : il s'affiche identique, et doit pourtant rester.
@@ -242,40 +278,40 @@ describe("champsUtiles", () => {
 
   it("garde le sens d'un champ vidé ou rempli", () => {
     const champs = champsUtiles({
-      comment: { avant: "à revoir", apres: null },
-      price: { avant: null, apres: 0 },
+      description: { avant: "à revoir", apres: null },
+      rest_minutes: { avant: null, apres: 0 },
     });
-    expect(champs.map(([nom]) => nom)).toEqual(["comment", "price"]);
+    expect(champs.map(([nom]) => nom)).toEqual(["description", "rest_minutes"]);
   });
 });
 
 describe("resumeChamps", () => {
   it("ne nomme que les champs qui seront affichés", () => {
-    const resume = resumeChamps("article", {
-      etiquettes: { avant: [1], apres: [2] },
-      comment: { avant: "a", apres: "b" },
+    const resume = resumeChamps("recipe", {
+      ingredients: { avant: [INGREDIENT], apres: [INGREDIENT] },
+      description: { avant: "a", apres: "b" },
     });
 
-    expect(resume.noms).toEqual(["Commentaire"]);
+    expect(resume.noms).toEqual(["Description"]);
     expect(resume.reste).toBe(0);
   });
 
   // Trois noms suffisent : au-delà, la ligne déborde, et le reste est compté.
   it("nomme les trois premiers champs et compte le reste", () => {
-    const resume = resumeChamps("article", {
-      reference: { avant: "A", apres: "B" },
-      name: { avant: "A", apres: "B" },
-      price: { avant: 1, apres: 2 },
-      comment: { avant: "A", apres: "B" },
-      is_active: { avant: true, apres: false },
+    const resume = resumeChamps("recipe", {
+      title: { avant: "A", apres: "B" },
+      description: { avant: "A", apres: "B" },
+      servings: { avant: 1, apres: 2 },
+      tags: { avant: ["A"], apres: ["B"] },
+      freezable: { avant: true, apres: false },
     });
 
-    expect(resume.noms).toEqual(["Référence", "Nom", "Prix"]);
+    expect(resume.noms).toEqual(["Titre", "Description", "Portions"]);
     expect(resume.reste).toBe(2);
   });
 
   it("ne compte aucun reste quand rien n'a changé de visible", () => {
-    expect(resumeChamps("article", {})).toEqual({ noms: [], reste: 0 });
+    expect(resumeChamps("recipe", {})).toEqual({ noms: [], reste: 0 });
   });
 });
 
@@ -289,17 +325,16 @@ describe("tronquer", () => {
   });
 
   it("laisse intacte une valeur de longueur normale, jusqu'à la limite comprise", () => {
-    expect(tronquer("Stylo bille bleu")).toBe("Stylo bille bleu");
+    expect(tronquer("Dahl de lentilles")).toBe("Dahl de lentilles");
     expect(tronquer("a".repeat(140))).toBe("a".repeat(140));
   });
 });
 
 describe("estMontant", () => {
-  // « 3 » à côté d'une quantité de 3 ne veut pas dire la même chose : le prix porte son unité.
-  it("reconnaît le prix d'un article, et lui seul", () => {
-    expect(estMontant("article", "price")).toBe(true);
-    expect(estMontant("article", "reference")).toBe(false);
-    expect(estMontant("article", "name")).toBe(false);
+  // Une recette n'a pas de prix : aucun de ses champs ne s'écrit en euros.
+  it("ne voit aucun montant dans une recette", () => {
+    expect(estMontant("recipe", "servings")).toBe(false);
+    expect(estMontant("recipe", "title")).toBe(false);
   });
 
   it("ne voit aucun montant sur une entité que l'écran ne connaît pas encore", () => {

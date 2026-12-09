@@ -53,8 +53,10 @@ export function cheminDe(url: string): string {
    ⚠ Toute route ajoutée à App.tsx s'ajoute ici : sans elle, la frise l'appelle « Page ». */
 const TITRES_PAR_DEFAUT: Array<[RegExp, string]> = [
   [/^\/$/, "Aujourd'hui"],
-  [/^\/articles$/, "Articles"],
-  [/^\/articles\/[^/]+$/, "Article"],
+  [/^\/recettes$/, "Recettes"],
+  [/^\/recettes\/nouvelle$/, "Nouvelle recette"],
+  [/^\/recettes\/[^/]+$/, "Recette"],
+  [/^\/recettes\/[^/]+\/modifier$/, "Modification"],
   [/^\/aliments$/, "Aliments"],
   [/^\/aliments\/[^/]+$/, "Aliment"],
   [/^\/gestion-admin$/, "Gestion Admin"],
@@ -73,9 +75,12 @@ export function titreDe(etape: EtapeDuFil): string {
    lieu de chemin quand la page est ouverte directement (lien collé, nouvel onglet) : il n'y a alors
    rien derrière elle dans l'historique, et le retour du navigateur sortirait de l'application. */
 export function parentsLogiques(chemin: string): string[] {
-  // Une fiche a pour parent sa liste : /articles/12 mène à /articles.
-  const fiche = /^\/(articles|aliments)\/[^/]+$/.exec(chemin);
+  // Une fiche a pour parent sa liste : /recettes/12 mène à /recettes.
+  const fiche = /^\/(recettes|aliments)\/[^/]+$/.exec(chemin);
   if (fiche) return [`/${fiche[1]}`];
+  // La modification d'une recette a pour parents la liste, puis la fiche.
+  const modification = /^\/recettes\/([^/]+)\/modifier$/.exec(chemin);
+  if (modification) return ["/recettes", `/recettes/${modification[1]}`];
   return [];
 }
 

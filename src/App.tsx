@@ -9,8 +9,10 @@ import BarreDeNavigation from "./components/navigation/BarreDeNavigation";
 import Accueil from "./views/Accueil";
 import Aliments from "./views/Aliments";
 import AlimentDetail from "./views/aliments/AlimentDetail";
-import Articles from "./views/Articles";
-import ArticleDetail from "./views/articles/ArticleDetail";
+import Recettes from "./views/Recettes";
+import ModifierRecette from "./views/recettes/ModifierRecette";
+import NouvelleRecette from "./views/recettes/NouvelleRecette";
+import RecetteDetail from "./views/recettes/RecetteDetail";
 import GestionAdmin from "./views/GestionAdmin";
 import ForgotPassword from "./views/login/ForgotPassword";
 import ChoisirMotDePasse from "./views/login/ChoisirMotDePasse";
@@ -46,8 +48,10 @@ const AppLayout: React.FC = () => {
         <FilArianeProvider zone={contenuRef}>
           <Routes>
             <Route path="/" element={<Accueil />} />
-            <Route path="/articles" element={<Articles />} />
-            <Route path="/articles/:id" element={<ArticleDetail />} />
+            <Route path="/recettes" element={<Recettes />} />
+            <Route path="/recettes/nouvelle" element={<NouvelleRecette />} />
+            <Route path="/recettes/:id" element={<RecetteDetail />} />
+            <Route path="/recettes/:id/modifier" element={<ModifierRecette />} />
             <Route path="/aliments" element={<Aliments />} />
             <Route path="/aliments/:id" element={<AlimentDetail />} />
             <Route path="/gestion-admin" element={<GestionAdmin />} />

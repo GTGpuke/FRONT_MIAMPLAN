@@ -178,6 +178,20 @@
 }
 
 /* ==========================================
+   Variante pleine « cta » : l'appel à l'action de la barre du haut (« + Recette »), en tomate
+   sous un texte blanc. Au survol, le blanc s'y lit encore à 4,6:1.
+   ========================================== */
+.btn--cta {
+  background: var(--color-cta);
+  color: var(--color-white);
+  border: none;
+}
+
+.btn--cta:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+/* ==========================================
    Variante discrète (« ghost »).
    Accompagne une ligne sans la concurrencer : rien au repos, la couleur du texte au survol.
    ========================================== */

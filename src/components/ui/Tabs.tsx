@@ -28,7 +28,7 @@ interface TabsProps {
   items: TabItem[];
   active: string;
   onChange: (value: string) => void;
-  /* Ce que la rangée d'onglets départage, pour un lecteur d'écran : « Vue des articles », et
+  /* Ce que la rangée d'onglets départage, pour un lecteur d'écran : « Vue des recettes », et
      non « Onglets ». Sans cela, deux rangées sur une même page sont indiscernables. */
   ariaLabel: string;
 }

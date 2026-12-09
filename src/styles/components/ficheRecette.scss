@@ -1,0 +1,201 @@
+@use '../../assets/config/global' as *;
+
+/* Les cartes de la fiche d'une recette (CarteIngredients, CartePreparation) : « Ingrédients » et
+   « Préparation » de la maquette. Un même cadre, le titre et ses commandes en tête, puis la liste. */
+.fiche-recette {
+  @include carte;
+  container-type: inline-size;
+  padding: $space-xl;
+  gap: $space-m;
+  min-width: 0;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-l $space-m;
+  }
+}
+
+.fiche-recette__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-m;
+  flex-wrap: wrap;
+}
+
+.fiche-recette__titre {
+  @include titre-de-section;
+}
+
+.fiche-recette__aide {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Le nombre de portions, entre ses deux boutons, dans une pilule (« − 4 portions + »).
+   ========================================== */
+.fiche-recette__portions {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: $space-xs;
+  border: 1px solid var(--color-border);
+  border-radius: $radius-pill;
+}
+
+.fiche-recette__nombre-portions {
+  min-width: 88px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   Les ingrédients : le nom, des pointillés, la quantité dans la police à empattements ; dessous,
+   ce qui manque à une ligne sans poids.
+   ========================================== */
+.fiche-recette__ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fiche-recette__ingredient {
+  display: grid;
+  grid-template-columns: auto minmax(24px, 1fr) auto;
+  grid-template-areas:
+    "aliment points quantite"
+    "alerte alerte alerte";
+  align-items: baseline;
+  column-gap: $space-s;
+}
+
+.fiche-recette__aliment {
+  grid-area: aliment;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.fiche-recette__note {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.fiche-recette__pointilles {
+  grid-area: points;
+  align-self: end;
+  margin-bottom: 5px;
+  border-bottom: 1px dotted var(--color-gray);
+}
+
+.fiche-recette__quantite {
+  grid-area: quantite;
+  font-family: $font-serif;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.fiche-recette__sans-poids {
+  grid-area: alerte;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 $space-s;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-warningText);
+}
+
+.fiche-recette__allergenes {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  padding-top: $space-m;
+  border-top: 1px solid var(--color-grayLight);
+  font-size: 13px;
+  color: var(--color-text-muted);
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--color-text);
+  }
+}
+
+/* ==========================================
+   Les étapes : le grand numéro en italique, le texte, la pastille du minuteur ; elle passe sous
+   le texte quand la carte est étroite.
+   ========================================== */
+.fiche-recette__etapes {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fiche-recette__etape {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: $space-m;
+}
+
+.fiche-recette__numero {
+  font-family: $font-serif;
+  font-size: 38px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--color-accent-text);
+}
+
+.fiche-recette__texte {
+  margin: 0;
+  padding-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// L'aplat potiron, sous un texte encre (7,8:1).
+.fiche-recette__minuteur {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  background: var(--color-accent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+@container (max-width: 420px) {
+  .fiche-recette__etape {
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: $space-s;
+  }
+
+  .fiche-recette__numero {
+    font-size: 30px;
+  }
+
+  .fiche-recette__minuteur {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

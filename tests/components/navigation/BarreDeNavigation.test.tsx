@@ -62,7 +62,8 @@ describe("onglets", () => {
     rendre();
     const attendus: [string, string][] = [
       ["Aujourd'hui", "/"],
-      ["Articles", "/articles"],
+      ["Recettes", "/recettes"],
+      ["Aliments", "/aliments"],
     ];
     const liens = onglets().getAllByRole("link");
     expect(liens.map((lien) => [lien.textContent, lien.getAttribute("href")])).toEqual(attendus);
@@ -78,17 +79,17 @@ describe("onglets", () => {
   });
 
   it("marque l'onglet courant jusque sur ses fiches, sans confondre « Aujourd'hui »", () => {
-    rendre("/articles/3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b");
-    const articles = onglets().getByRole("link", { name: "Articles" });
-    expect(articles).toHaveClass("active");
-    expect(articles).toHaveAttribute("aria-current", "page");
+    rendre("/recettes/3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b");
+    const recettes = onglets().getByRole("link", { name: "Recettes" });
+    expect(recettes).toHaveClass("active");
+    expect(recettes).toHaveAttribute("aria-current", "page");
     expect(onglets().getByRole("link", { name: "Aujourd'hui" })).not.toHaveClass("active");
   });
 
   it("marque « Aujourd'hui » sur la racine seulement", () => {
     rendre("/");
     expect(onglets().getByRole("link", { name: "Aujourd'hui" })).toHaveClass("active");
-    expect(onglets().getByRole("link", { name: "Articles" })).not.toHaveClass("active");
+    expect(onglets().getByRole("link", { name: "Recettes" })).not.toHaveClass("active");
   });
 
   it.each(["/profile", "/gestion-admin"])(
@@ -103,15 +104,15 @@ describe("onglets", () => {
      frise des pages précédentes. */
   it("mène à sa page en marquant le début d'un nouveau chemin", async () => {
     rendre();
-    await userEvent.click(onglets().getByRole("link", { name: "Articles" }));
-    expect(screen.getByTestId("chemin")).toHaveTextContent("/articles");
+    await userEvent.click(onglets().getByRole("link", { name: "Recettes" }));
+    expect(screen.getByTestId("chemin")).toHaveTextContent("/recettes");
     expect(screen.getByTestId("etat")).toHaveTextContent(JSON.stringify(RACINE_DU_FIL));
   });
 });
 
 describe("barre", () => {
   it("ramène à « Aujourd'hui » par le logotype, comme un nouveau chemin", async () => {
-    rendre("/articles");
+    rendre("/recettes");
     const logo = screen.getByRole("link", { name: NOM_MARQUE });
     expect(logo).toHaveAttribute("href", "/");
     expect(logo.querySelector("img")).toHaveAttribute("src", "/logo.svg");
@@ -120,15 +121,24 @@ describe("barre", () => {
     expect(screen.getByTestId("etat")).toHaveTextContent(JSON.stringify(RACINE_DU_FIL));
   });
 
-  // L'ordre de lecture : le logotype, les onglets, puis le compte.
-  it("forme l'en-tête de l'application, le menu du compte après les onglets", () => {
+  // L'ordre de lecture : le logotype, les onglets, l'ajout d'une recette, puis le compte.
+  it("forme l'en-tête de l'application, l'ajout et le compte après les onglets", () => {
     rendre();
     const entete = screen.getByRole("banner");
     const navigation = within(entete).getByRole("navigation", { name: "Navigation principale" });
+    const ajout = within(entete).getByRole("button", { name: "Ajouter une recette" });
     const compte = within(entete).getByRole("button", { name: "Compte de Camille Rousseau" });
     expect(within(entete).getByRole("link", { name: NOM_MARQUE })).toBeInTheDocument();
     expect(
-      navigation.compareDocumentPosition(compte) & Node.DOCUMENT_POSITION_FOLLOWING
+      navigation.compareDocumentPosition(ajout) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
+    expect(ajout.compareDocumentPosition(compte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("ouvre l'ajout d'une recette, d'où qu'on vienne, comme un nouveau chemin", async () => {
+    rendre("/aliments");
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter une recette" }));
+    expect(screen.getByTestId("chemin")).toHaveTextContent("/recettes/nouvelle");
+    expect(screen.getByTestId("etat")).toHaveTextContent(JSON.stringify(RACINE_DU_FIL));
   });
 });
