@@ -1,0 +1,141 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Une recette dans la liste, comme les cartes de la maquette : la vignette en tête, teintée selon
+   la famille du plat, puis le titre, le résumé et les étiquettes sur le blanc.
+   ========================================== */
+.carte-recette {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: $radius-xl;
+  font-family: $font-base;
+
+  // Le lien du titre couvre la carte : c'est elle qui montre le focus.
+  &:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: $breakpoint-tablet) {
+    border-radius: $radius-l;
+  }
+}
+
+/* ==========================================
+   La vignette : un bol au trait, dans la teinte de la famille (lib/recipe.ts, teinteDe). La photo
+   de la recette prendra sa place.
+   ========================================== */
+.carte-recette__vignette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+
+  // Affiché en grand, le bol garde un trait fin, comme sur la maquette.
+  svg {
+    stroke-width: 1.6;
+    width: 56px;
+    height: 56px;
+  }
+
+  @media (max-width: $breakpoint-tablet) {
+    aspect-ratio: 16 / 9;
+
+    svg {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
+
+.carte-recette__vignette--plat {
+  background: var(--color-vignette-plat);
+  color: var(--color-errorText);
+}
+
+.carte-recette__vignette--entree {
+  background: var(--color-vignette-entree);
+  color: var(--color-primary);
+}
+
+.carte-recette__vignette--accompagnement {
+  background: var(--color-vignette-accompagnement);
+  color: var(--color-warningText);
+}
+
+.carte-recette__vignette--sucre {
+  background: var(--color-vignette-sucre);
+  color: var(--color-errorText);
+}
+
+/* ==========================================
+   Le texte de la carte.
+   ========================================== */
+.carte-recette__corps {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+  padding: $space-m $space-m $space-l;
+
+  @media (max-width: $breakpoint-tablet) {
+    gap: $space-xs;
+    padding: $space-s $space-m $space-m;
+  }
+}
+
+.carte-recette__titre {
+  margin: 0;
+  font-family: $font-title;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+
+  @media (max-width: $breakpoint-tablet) {
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+}
+
+.carte-recette__lien {
+  color: inherit;
+  text-decoration: none;
+
+  // Toute la carte se clique et se touche.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  // Le focus se voit sur la carte entière (:focus-within, plus haut).
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.carte-recette__resume {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.carte-recette__etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

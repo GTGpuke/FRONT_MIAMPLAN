@@ -1,0 +1,95 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.recettes {
+  @include coquille-page;
+  // Le body global n'impose aucune police : on la pose ici pour tout le texte de la vue.
+  font-family: $font-base;
+}
+
+/* ==========================================
+   Les puces : les familles de plats, un trait, puis les filtres. Elles passent à la ligne sur un
+   grand écran ; sur un téléphone, elles défilent sur une seule ligne, dans leur bande, comme la
+   maquette, sans faire défiler la page.
+   ========================================== */
+.re-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-s;
+
+  @media (max-width: $breakpoint-tablet) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    // L'anneau du focus d'une puce reste visible dans la bande.
+    padding: $space-xs;
+    margin: (-$space-xs);
+    scrollbar-width: none;
+  }
+}
+
+.re-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+
+  @media (max-width: $breakpoint-tablet) {
+    flex-wrap: nowrap;
+  }
+}
+
+.re-separateur {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 1px;
+  margin: $space-xs $space-xs;
+  background: var(--color-border);
+}
+
+/* ==========================================
+   La grille des cartes : cinq colonnes sur un grand écran, deux sur un téléphone, comme la
+   maquette.
+   ========================================== */
+.re-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: $space-m;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: $breakpoint-tablet) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: $space-s;
+  }
+}
+
+// Le chargement, la liste vide ou la panne, à la place de la grille.
+.re-etat {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: $space-xl 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ==========================================
+   Les pages, sous la grille.
+   ========================================== */
+.re-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-m;
+}
+
+.re-page {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

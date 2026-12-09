@@ -1,0 +1,198 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.sf {
+  position: relative;
+}
+
+/* ==========================================
+   Bouton déclencheur — icône seule.
+   ========================================== */
+.sf__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: none;
+  border: 1.5px solid var(--color-border);
+  border-radius: $radius-pill;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  padding: 0;
+}
+
+.sf__trigger svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sf__trigger:hover,
+.sf__trigger--open {
+  border-color: var(--color-primary-strong);
+  color: var(--color-text);
+}
+
+/* Indicateur visuel quand un filtre est actif. */
+.sf__trigger--active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba($color-poireau, 0.06);
+}
+
+/* Nombre de filtres actifs, en pastille sur le coin du déclencheur. */
+.sf__count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 var(--space-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-pill;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-family: var(--font-base);
+  font-size: 10px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   Menu déroulant.
+   ========================================== */
+.sf__dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 200;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  box-shadow: 0 4px 16px var(--color-shadow);
+  padding: var(--space-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  animation: sf-pop-in 0.12s ease forwards;
+}
+
+/* Aligné sur le bord droit du déclencheur : le menu s'ouvre vers la gauche. */
+.sf__dropdown--right {
+  left: auto;
+  right: 0;
+}
+
+@keyframes sf-pop-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   Onglets du menu : une DIMENSION à la fois (« État » / « Avancement ») — le menu reste court,
+   aucune option perdue. Le point signale une dimension masquée qui porte des filtres actifs.
+   ========================================== */
+.sf__tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: var(--space-xs);
+  padding: 2px;
+  background: var(--color-grayLight);
+  border-radius: var(--radius-s);
+}
+
+.sf__tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px var(--space-s);
+  background: none;
+  border: none;
+  border-radius: calc(var(--radius-s) - 2px);
+  cursor: pointer;
+  font-family: var(--font-base);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.sf__tab--active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px var(--color-shadow);
+}
+
+.sf__tab-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-primary-strong);
+}
+
+/* ==========================================
+   Option dans le menu : badge pleine opacité, coche discrète quand le statut est retenu.
+   ========================================== */
+.sf__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  padding: 6px var(--space-s);
+  background: none;
+  border: none;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.sf__option:hover {
+  background: var(--color-grayLight);
+}
+
+/* État sélectionné : fond léger + coche à droite. */
+.sf__option--selected {
+  background: var(--color-grayLight);
+}
+
+.sf__coche {
+  margin-left: auto;
+  display: inline-flex;
+  color: var(--color-primary-strong);
+}
+
+.sf__coche svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Pied du menu : remise à zéro de tous les filtres. */
+.sf__clear {
+  margin-top: var(--space-xs);
+  padding: 7px var(--space-s);
+  background: none;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 0.12s ease;
+}
+
+.sf__clear:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}

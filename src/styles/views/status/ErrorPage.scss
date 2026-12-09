@@ -1,0 +1,79 @@
+@use '../../../assets/config/global' as *;
+
+/* ==========================================
+   Page de statut (404)
+   ========================================== */
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* Toute la hauteur que la coquille laisse à la page, sous la barre de navigation et au-dessus
+       des onglets du téléphone (layout.scss) : la page se centre sans faire défiler. */
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: $space-xl $space-m;
+    text-align: center;
+    gap: $space-m;
+}
+
+.error-page__code {
+    font-size: 96px;
+    font-family: var(--font-title);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--color-primary-strong);
+    letter-spacing: -4px;
+}
+
+.error-page__title {
+    font-size: 26px;
+    font-family: var(--font-title);
+    color: var(--color-text);
+    margin: 0;
+}
+
+.error-page__subtitle {
+    font-size: 15px;
+    font-family: var(--font-base);
+    color: var(--color-text-muted);
+    max-width: 440px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.error-page__divider {
+    width: 48px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-accent);
+}
+
+.error-page__btn {
+    margin-top: $space-s;
+    background: transparent;
+    color: var(--color-text);
+    /* La police n'est posée que sur p{} globalement : sans ces lignes, le retour à l'accueil
+       tomberait sur la police par défaut du navigateur. */
+    font-family: var(--font-base);
+    font-size: 15px;
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+        background: transparent;
+        color: var(--color-text);
+        text-decoration: underline;
+        opacity: 1;
+    }
+}
+
+@media (max-width: $breakpoint-mobile) {
+    .error-page__code {
+        font-size: 72px;
+    }
+
+    .error-page__title {
+        font-size: 22px;
+    }
+}

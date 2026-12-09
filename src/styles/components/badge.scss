@@ -1,0 +1,61 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Base : une pastille pleine, comme les étiquettes de la maquette (« Végé », « Cuisinée 14 fois »).
+   ========================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+// Une pastille sans texte (son nom passe par « ariaLabel ») : un rond autour de l'icône.
+.badge:not(:has(.badge__label)) {
+  padding: 4px;
+}
+
+.badge__icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.badge__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+// Une pastille sans icône (icon={null}) ne garde pas l'écart d'une icône absente.
+.badge__icon:empty {
+  display: none;
+}
+
+/* ==========================================
+   Variantes : le fond et le texte d'un même sens, mesurés ensemble (global.scss).
+   ========================================== */
+.badge--default {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.badge--success {
+  background: var(--color-successBackground);
+  color: var(--color-successText);
+}
+
+.badge--warning {
+  background: var(--color-warningBackground);
+  color: var(--color-warningText);
+}
+
+.badge--danger {
+  background: var(--color-errorBackground);
+  color: var(--color-errorText);
+}

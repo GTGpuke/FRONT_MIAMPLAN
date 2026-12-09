@@ -1,0 +1,8 @@
+@use '../../assets/config/global' as *;
+
+/* La fenêtre de création d'un aliment : le nom et les valeurs, puis les allergènes et le régime. */
+.creer-aliment {
+  display: flex;
+  flex-direction: column;
+  gap: $space-l;
+}

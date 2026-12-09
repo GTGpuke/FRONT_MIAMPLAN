@@ -1,0 +1,18 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   La page de l'ajout et celle de la modification d'une recette (NouvelleRecette,
+   ModifierRecette) : la même coquille, le formulaire dedans (formulaireRecette.scss).
+   ========================================== */
+.recette-formulaire {
+  @include coquille-page;
+  // Le body global n'impose aucune police : on la pose ici pour tout le texte de la vue.
+  font-family: $font-base;
+}
+
+.rf-vide {
+  margin: 0;
+  padding: $space-l 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

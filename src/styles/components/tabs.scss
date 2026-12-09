@@ -1,0 +1,93 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Onglets d'un tableau (composant Tabs).
+
+   ⚠ UN SOULIGNEMENT, PAS DES PASTILLES. Des boutons arrondis posés à côté du titre ne seraient
+   reliés par rien au tableau qu'ils commandent, et l'actif, en aplat, se lirait comme un
+   bouton d'action, donc comme quelque chose à cliquer pour DÉCLENCHER plutôt que comme la vue en
+   cours.
+
+   La rangée ouvre donc l'encadré, les onglets s'y partageant la largeur à parts égales, et elle
+   porte un filet continu dont l'actif découpe sa part. Tout ce qui suit, titre, barre d'outils et
+   tableau, appartient visiblement à l'onglet ouvert. C'est le motif que tout le monde connaît, et
+   il n'a pas besoin d'être appris.
+   ========================================== */
+.tabs {
+  display: flex;
+  /* ⚠ AUCUN ÉCART ENTRE LES ONGLETS : ils se partagent la largeur à parts égales, et c'est leur
+     filet actif qui doit couvrir exactement sa part. Un écart y creuserait des trous dans la
+     ligne du bas. */
+  gap: 0;
+  /* Le filet court sur toute la largeur, l'onglet actif pose le sien par-dessus. */
+  border-bottom: 1px solid var(--color-border);
+  /* La rangée reste sur UNE ligne : ce sont les libellés qui se replient, pas les onglets. */
+  flex-wrap: nowrap;
+  /* ⚠ AUCUNE MARGE PROPRE : l'air sous le filet, c'est l'intervalle de la carte, et lui seul.
+     Une marge de 8 porterait l'écart au titre à 24 là où 16 est voulu, et obligerait chaque
+     écran à la reprendre de son côté. Une seule source d'espacement vaut mieux que deux qui
+     s'additionnent. */
+  margin-bottom: 0;
+}
+
+.tabs__tab {
+  position: relative;
+  /* Chacun prend la même part de la largeur, quel que soit son libellé : une rangée dont les
+     onglets ont des tailles différentes se lit comme une file de boutons, pas comme une barre. */
+  flex: 1 1 0;
+  /* Le libellé respire autant en haut qu'en bas : à $space-s il serait collé au bord de la
+     carte, qui n'a pas de retrait de ce côté. Ici l'onglet fait 48 px de haut, la cible tactile
+     courante, et c'est lui seul qui pose cet air : la zone cliquable part donc toujours du bord,
+     les onglets restent collés. */
+  padding: $space-m;
+  text-align: center;
+  /* ⚠ C'EST CETTE LIGNE QUI TIENT LES PARTS ÉGALES. Un élément flexible refuse par défaut de
+     descendre sous la largeur de son mot le plus long ; passé ce point, l'onglet cesse de rendre
+     sa part et pousse le suivant hors de la carte. Mesuré au rendu, dans un viewport réellement
+     étroit : sans elle, la rangée déborde dès que la carte descend sous ~180 px intérieurs ;
+     avec, elle tient à toute largeur. Un min-width sur le CONTENEUR n'y changerait rien, l'axe
+     principal de la carte étant vertical. */
+  min-width: 0;
+  border: none;
+  background: none;
+  font-family: $font-base;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  /* Le trait de l'onglet actif, en calque : posé sur la bordure du parent plutôt qu'en
+     « border-bottom », il ne déplace donc jamais le texte entre l'état actif et l'autre. */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: transparent;
+    transition: background 0.15s ease;
+  }
+
+  &:hover:not(.tabs__tab--active) {
+    color: var(--color-text);
+  }
+
+  /* Le focus doit rester VISIBLE : on entre dans la rangée à la tabulation, puis on se déplace
+     aux flèches, et sans repère on ne sait plus où l'on est. */
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-strong);
+    outline-offset: 2px;
+    border-radius: $radius-s;
+  }
+
+  &--active {
+    color: var(--color-text);
+
+    &::after {
+      background: var(--color-primary);
+    }
+  }
+}

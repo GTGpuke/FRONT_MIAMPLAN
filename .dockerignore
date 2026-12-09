@@ -1,0 +1,13 @@
+# Contexte de build Docker — exclut ce qui est inutile ou sensible.
+node_modules
+dist
+.git
+.gitignore
+.github
+.vscode
+*.md
+
+# Secrets / config locale (la clé applicative est passée via --build-arg ; l'adresse du backend
+# reste vide en production, cf. Dockerfile).
+.env
+.env.*

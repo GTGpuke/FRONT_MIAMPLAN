@@ -1,0 +1,56 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Une puce de filtre, en pilule : blanche pour un choix dans une série, au trait pointillé pour un
+   filtre qui s'ajoute ; pleine d'encre quand elle est choisie, comme la maquette.
+   ========================================== */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 $space-m;
+  border-radius: $radius-pill;
+  font-family: $font-base;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.chip--solid {
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface);
+
+  &:hover {
+    border-color: var(--color-input-border);
+  }
+}
+
+// Le trait du contour d'un champ : lisible sur le crème (3,3:1).
+.chip--dashed {
+  background: none;
+  border: 1px dashed var(--color-input-border);
+
+  &:hover {
+    background: var(--color-surface);
+  }
+}
+
+.chip--pressed,
+.chip--pressed:hover {
+  background: var(--color-text);
+  border: 1px solid var(--color-text);
+  color: var(--color-white);
+}

@@ -1,0 +1,38 @@
+@use '../../assets/config/global' as *;
+
+/* Le choix de l'aliment d'un ingrédient : la recherche, puis les aliments trouvés, un par ligne. */
+.choisir-aliment {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+  font-family: $font-base;
+}
+
+.choisir-aliment__liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Un aliment trouvé : un bouton discret de la largeur de la liste. Un nom de la table Ciqual est
+   souvent long : il passe à la ligne au lieu d'être coupé. */
+.choisir-aliment .choisir-aliment__choix {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+
+.choisir-aliment__etat {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: $space-l 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-align: center;
+}

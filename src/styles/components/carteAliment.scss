@@ -1,0 +1,239 @@
+@use '../../assets/config/global' as *;
+
+/* Les cartes de la fiche d'un aliment (CarteValeurs, CarteRegime, CarteConversions) : un même
+   cadre, un titre à gauche et ses actions à droite, puis le contenu. Elles reprennent les cartes
+   de la fiche recette de la maquette (« Ingrédients », « Préparation »). */
+.carte-aliment {
+  @include carte;
+  container-type: inline-size;
+  padding: $space-xl;
+  gap: $space-m;
+  min-width: 0;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-l $space-m;
+  }
+}
+
+/* Une carte posée DANS une autre (les valeurs, dans l'en-tête de la fiche) : son contenu sans son
+   cadre, que porte la carte qui l'accueille. */
+.carte-aliment--integree {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: 0;
+  }
+}
+
+.carte-aliment__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-m;
+  flex-wrap: wrap;
+  // Hauteur d'un bouton « sm » : la ligne ne saute pas entre la lecture et la modification.
+  min-height: 36px;
+}
+
+.carte-aliment__titre {
+  @include titre-de-section;
+}
+
+// Le titre d'une carte intégrée : un surtitre de rubrique, sous le grand nom de la fiche.
+.carte-aliment__surtitre {
+  @include surtitre;
+}
+
+.carte-aliment__actions {
+  display: flex;
+  gap: $space-s;
+  flex-wrap: wrap;
+}
+
+.carte-aliment__aide {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.carte-aliment__lecture {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+}
+
+/* ==========================================
+   Les valeurs : les grands chiffres en pavés crème (« 540 kcal / portion » de la maquette), le
+   chiffre au-dessus de son libellé, l'énergie en tomate ; le détail en ligne, dessous.
+   ========================================== */
+.carte-aliment__paves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: $space-s;
+  margin: 0;
+}
+
+.carte-aliment__pave {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: $space-m;
+  background: var(--color-bg);
+  border-radius: $radius-l;
+  min-width: 0;
+}
+
+.carte-aliment__chiffre {
+  margin: 0;
+  font-family: $font-title;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.carte-aliment__pave:first-child .carte-aliment__chiffre {
+  color: var(--color-accent-text);
+}
+
+.carte-aliment__libelle-pave {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.carte-aliment__en-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs $space-m;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--color-text);
+
+  strong {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================
+   Allergènes et régime : l'état de la vérification, puis chaque groupe en pastilles.
+   ========================================== */
+.carte-aliment__statut {
+  display: flex;
+  align-items: center;
+  gap: $space-s;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.carte-aliment__groupes {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+  margin: 0;
+}
+
+.carte-aliment__groupe {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+}
+
+.carte-aliment__libelle-groupe {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.carte-aliment__pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ==========================================
+   Les conversions : le poids, des pointillés, la date, puis le menu ; la date passe sous le poids
+   quand la carte est étroite.
+   ========================================== */
+.carte-aliment__conversions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.carte-aliment__conversion {
+  display: grid;
+  grid-template-columns: auto minmax(24px, 1fr) auto auto;
+  grid-template-areas: "poids points date menu";
+  align-items: center;
+  column-gap: $space-s;
+  padding: $space-s 0;
+  border-top: 1px solid var(--color-grayLight);
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.carte-aliment__poids {
+  grid-area: poids;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+// Le poids dans la police à empattements, comme les quantités de la maquette.
+.carte-aliment__grammes {
+  font-family: $font-serif;
+  font-size: 18px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.carte-aliment__pointilles {
+  grid-area: points;
+  align-self: end;
+  margin-bottom: 6px;
+  border-bottom: 1px dotted var(--color-gray);
+}
+
+.carte-aliment__date {
+  grid-area: date;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.carte-aliment__conversion > :last-child {
+  grid-area: menu;
+}
+
+@container (max-width: 440px) {
+  .carte-aliment__conversion {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "poids menu"
+      "date menu";
+    row-gap: 2px;
+  }
+
+  .carte-aliment__pointilles {
+    display: none;
+  }
+}

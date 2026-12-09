@@ -1,0 +1,21 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Texte tronqué à la largeur réelle (TruncatedText) : une seule ligne, ellipsis quand la
+   place manque, infobulle seulement dans ce cas.
+   ========================================== */
+.texte-tronque {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Quand l'infobulle est posée, son déclencheur enveloppe le span : il doit transmettre la
+   contrainte de largeur au lieu de grandir avec le contenu. */
+.tooltip-trigger:has(> .texte-tronque) {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}

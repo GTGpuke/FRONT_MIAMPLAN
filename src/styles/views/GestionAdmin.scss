@@ -1,0 +1,54 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.gestion-admin {
+  @include coquille-page;
+}
+
+/* ==========================================
+   Card principale.
+   ========================================== */
+.ga-card {
+  @include carte;
+  padding: $space-xl;
+  gap: $space-m;
+}
+
+/* Sous-titre sur UNE ligne : une borne de 60 caractères casserait la phrase en deux sur tout
+   écran ; la largeur de la carte suffit comme limite. */
+/* Sous la rangée, en pleine largeur, et non sous le seul titre : c'est l'intervalle de la carte
+   qui l'espace, il n'a pas de marge propre. */
+.ga-card__subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Cellule « Administrateur » : nom + badge « Vous ».
+   ========================================== */
+.ga-name {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-s;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ==========================================
+   Actions par ligne (modifier / supprimer).
+   ========================================== */
+.ga-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  justify-content: flex-end;
+}
+
+// La corbeille rougit au survol ; préfixée par la rangée pour l'emporter sur le survol du bouton.
+.ga-row-actions .ga-row-actions__danger:hover:not(:disabled) {
+  color: var(--color-statusDanger);
+  border-color: var(--color-statusDanger);
+}

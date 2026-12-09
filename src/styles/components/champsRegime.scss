@@ -1,0 +1,33 @@
+@use '../../assets/config/global' as *;
+
+/* Les allergènes et le régime : deux groupes de cases, en colonnes qui se replient selon la place. */
+.champs-regime {
+  display: flex;
+  flex-direction: column;
+  gap: $space-m;
+}
+
+.champs-regime__groupe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+}
+
+// Une légende échappe au « gap » de son fieldset : l'écart avec les cases se pose sur elle.
+.champs-regime__legende {
+  padding: 0 0 $space-s;
+  font-family: $font-title;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.champs-regime__cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: $space-s $space-m;
+}

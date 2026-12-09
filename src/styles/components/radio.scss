@@ -1,0 +1,94 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.radio--disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* ==========================================
+   Input masqué (accessibilité).
+   ========================================== */
+.radio__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================
+   Cercle visuel.
+   ========================================== */
+.radio__circle {
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  transition: border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+/* Point central. */
+.radio__circle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.15s ease;
+}
+
+/* ==========================================
+   État sélectionné.
+   ========================================== */
+.radio--checked .radio__circle {
+  border-color: var(--color-primary);
+  border-width: 2px;
+}
+
+.radio--checked .radio__circle::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ==========================================
+   Survol (non désactivé).
+   ========================================== */
+.radio:not(.radio--disabled):not(.radio--checked):hover .radio__circle {
+  border-color: var(--color-primary);
+}
+
+/* ==========================================
+   Focus clavier.
+   ========================================== */
+.radio__input:focus-visible ~ .radio__circle {
+  box-shadow: 0 0 0 3px rgba($color-poireau, 0.1);
+  border-color: var(--color-primary);
+}
+
+/* ==========================================
+   Label.
+   ========================================== */
+.radio__label {
+  font-family: var(--font-base);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text);
+}

@@ -1,0 +1,150 @@
+name: Déploiement
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# Le jeton du workflow ne peut que lire le dépôt : aucune étape n'écrit sur GitHub.
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Étape 1 : qualité. Le déploiement ne démarre que si ce job passe.
+  # ---------------------------------------------------------------------------
+  quality:
+    name: Typecheck · Lint · Tests · Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: 'npm'
+      - name: Installation des dépendances
+        run: npm ci
+      - name: TypeScript
+        run: npx tsc -b --noEmit
+      # Les tests ont leur propre tsconfig (types de jest-dom, périmètre tests/) : sans cette
+      # étape, une erreur de typage dans un test ne serait vue qu'à l'exécution.
+      - name: TypeScript (tests)
+        run: npx tsc -p tests/tsconfig.json --noEmit
+      - name: ESLint
+        run: npm run lint
+      # La même porte que le workflow de qualité, avec les tolérances motivées d'audit-ci.jsonc.
+      - name: Audit des vulnérabilités
+        run: npx audit-ci --config audit-ci.jsonc
+      # La suite complète ET les planchers de couverture de vitest.config.ts. Le workflow de
+      # qualité ne tourne PAS sur main (branches-ignore) : c'est ici, et seulement ici, que les
+      # tests gardent la mise en production.
+      - name: Tests avec couverture
+        run: npm run test:coverage
+      - name: Upload du rapport de couverture
+        uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage/
+          retention-days: 7
+      - name: Build (vérification de compilation)
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # Étape 2 : déploiement sur la machine de production, en SSH. Rien ne part si le job qualité
+  # échoue. Le conteneur est construit sur la machine, dans le dossier de l'application ; la clé
+  # applicative vient d'un secret du dépôt et se fige dans le bundle au build.
+  #
+  # ⚠ À ADAPTER À CHAQUE PROJET, en tête du script : REPO (dossier de l'application sur la
+  #   machine), NAME (nom du conteneur) et HOST_PORT. Secrets du dépôt : SSH_HOST, SSH_USER,
+  #   SSH_PRIVATE_KEY, VITE_APP_KEY. Et dans nginx.conf : l'adresse du backend.
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Déploiement SSH (conteneur)
+    needs: quality
+    # ⚠ DÉPLOIEMENT COUPÉ : ce job ne part jamais. Un push sur main ne lance que le job qualité.
+    # Pour l'ouvrir, une fois le bloc « À ADAPTER » rempli et les secrets posés, remplacer
+    # « false » par : github.ref == 'refs/heads/main'
+    # (lancé à la main depuis une autre branche, le workflow vérifierait cette branche alors que
+    # le script déploie origin/main : le déploiement ne doit partir que depuis main).
+    if: false
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-front
+      cancel-in-progress: false
+    steps:
+      - name: Déploiement via SSH
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          APP_KEY: ${{ secrets.VITE_APP_KEY }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          command_timeout: 20m
+          envs: APP_KEY
+          script: |
+            set -euo pipefail
+
+            # ── À ADAPTER ──────────────────────────────────────────────
+            REPO="/home/admin/DOSSIER_DU_FRONT"
+            NAME="nom-du-conteneur"
+            HOST_PORT=8080
+            # ───────────────────────────────────────────────────────────
+            BACKUP="${NAME}-previous"
+
+            cd "$REPO"
+
+            # Garde-fou : refuse de déployer si .env est suivi par git.
+            if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+              echo "❌ .env est suivi par git : déploiement refusé."; exit 1
+            fi
+
+            # Code = origin/main (source de vérité).
+            git fetch origin
+            git reset --hard origin/main
+
+            IMAGE="${NAME}:$(git rev-parse --short HEAD)"
+
+            # Build (clé applicative figée dans le bundle au build). La clé est débarrassée de tout
+            # blanc : un secret collé avec un retour à la ligne final donnerait une clé que le
+            # backend refuse, sans que rien ne le montre.
+            APP_KEY="$(printf '%s' "$APP_KEY" | tr -d '[:space:]')"
+            docker build --build-arg VITE_APP_KEY="$APP_KEY" -t "$IMAGE" .
+
+            # Sauvegarde du conteneur courant (rollback).
+            docker rm -f "$BACKUP" 2>/dev/null || true
+            if docker ps -a --format '{{.Names}}' | grep -qx "$NAME"; then
+              docker rename "$NAME" "$BACKUP"
+              docker stop "$BACKUP" 2>/dev/null || true
+            fi
+
+            # Nouveau conteneur (nginx écoute sur 8080 dans l'image).
+            docker run -d --name "$NAME" --restart always -p "${HOST_PORT}:8080" "$IMAGE"
+
+            # Healthcheck + rollback auto.
+            ok=false
+            for _ in $(seq 1 10); do
+              if curl -fsS --max-time 5 "http://127.0.0.1:${HOST_PORT}/health" >/dev/null; then ok=true; break; fi
+              sleep 3
+            done
+            if [ "$ok" = true ]; then
+              docker rm -f "$BACKUP" 2>/dev/null || true
+              # Nettoyage : l'image courante et la précédente sont gardées ; les plus anciennes, les
+              # images sans nom et le cache de construction de plus de 48 heures sont supprimés. Sans
+              # lui, le disque de la machine se remplit de déploiement en déploiement.
+              docker images "$NAME" --format '{{.Repository}}:{{.Tag}}' | tail -n +3 | xargs -r docker rmi 2>/dev/null || true
+              docker image prune -f >/dev/null 2>&1 || true
+              docker builder prune -f --filter until=48h >/dev/null 2>&1 || true
+              echo "✅ Déploiement OK (port ${HOST_PORT})."
+            else
+              echo "❌ Contrôle de santé en échec : retour au conteneur précédent."
+              docker rm -f "$NAME" 2>/dev/null || true
+              if docker ps -a --format '{{.Names}}' | grep -qx "$BACKUP"; then
+                docker rename "$BACKUP" "$NAME"; docker start "$NAME" || true
+              fi
+              exit 1
+            fi

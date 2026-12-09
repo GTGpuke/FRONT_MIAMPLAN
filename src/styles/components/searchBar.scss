@@ -1,0 +1,66 @@
+@use '../../assets/config/global' as *;
+
+// Le texte commence après l'icône : son retrait ($space-m), sa largeur (16 px) et un écart de 12 px.
+$retrait-du-texte: 44px;
+
+/* ==========================================
+   Icône de recherche.
+   ========================================== */
+.search-bar__icon {
+  position: absolute;
+  left: $space-m;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+  transition: color 0.18s ease;
+}
+
+.search-bar__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.field--focused .search-bar__icon {
+  color: var(--color-primary);
+}
+
+.field--disabled .search-bar__icon {
+  color: var(--color-gray);
+}
+
+/* ==========================================
+   Libellé DANS le cadre, à la place d'un texte indicatif, comme la recherche de la maquette ; il
+   s'efface dès qu'une recherche est saisie, et nomme toujours le champ pour un lecteur d'écran.
+   Les classes sont doublées (« .field__label.search-bar__label ») pour l'emporter sur les règles
+   du champ (field.scss), sans dépendre de l'ordre de chargement des deux feuilles.
+   ========================================== */
+.field__label.search-bar__label {
+  position: absolute;
+  top: 50%;
+  left: $retrait-du-texte;
+  right: $space-m;
+  margin: 0;
+  transform: translateY(-50%);
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.field--filled .field__label.search-bar__label {
+  opacity: 0;
+}
+
+// Le cadre est blanc partout : posée sur le crème de la page, la recherche s'en détache.
+.field__input.search-bar__input {
+  padding-left: $retrait-du-texte;
+  background: var(--color-surface);
+}

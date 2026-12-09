@@ -1,0 +1,114 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.textarea-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   Label.
+   ========================================== */
+.textarea-field__label {
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+  transition: color 0.18s ease;
+}
+
+.textarea-field--focused .textarea-field__label {
+  color: var(--color-primary);
+}
+
+.textarea-field--error .textarea-field__label {
+  color: var(--color-statusDanger);
+}
+
+/* Un texte de réussite prend le vert de statut : le vert vif reste aux bordures. */
+.textarea-field--success .textarea-field__label {
+  color: var(--color-statusSuccess);
+}
+
+.textarea-field--disabled .textarea-field__label {
+  color: var(--color-gray);
+}
+
+/* ==========================================
+   Zone de saisie.
+   ========================================== */
+// Le cadre des champs, en plus haut.
+.textarea-field__input {
+  @include cadre-de-champ;
+  padding: 12px $space-m;
+  font-weight: 400;
+  resize: none;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.textarea-field__input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.textarea-field--focused .textarea-field__input {
+  @include contour-de-champ(var(--color-primary));
+}
+
+.textarea-field--error .textarea-field__input {
+  @include contour-de-champ(var(--color-statusDanger));
+}
+
+.textarea-field--success .textarea-field__input {
+  @include contour-de-champ(var(--color-success));
+}
+
+.textarea-field--disabled .textarea-field__input {
+  background: var(--color-grayLight);
+  border-color: var(--color-grayLight);
+  color: var(--color-gray);
+  cursor: default;
+}
+
+/* ==========================================
+   Pied : message et compteur.
+   ========================================== */
+.textarea-field__footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-top: var(--space-xs);
+  min-height: 18px;
+}
+
+.textarea-field__message {
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 500;
+  color: transparent;
+  flex: 1;
+}
+
+.textarea-field__message--error {
+  color: var(--color-statusDanger);
+}
+
+.textarea-field__message--success {
+  color: var(--color-statusSuccess);
+}
+
+.textarea-field__count {
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}

@@ -1,0 +1,60 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Bouton « copier » discret (src/components/ui/CopyButton.tsx).
+   24 px de côté : celui-ci vit dans une cellule de tableau, pas dans une ligne de formulaire.
+   ========================================== */
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Ne rétrécit JAMAIS : à côté d'un texte tronqué, c'est le texte qui cède la place, pas
+     l'icône. Sans cela, une adresse longue écraserait le bouton jusqu'à le rendre incliquable. */
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: $radius-s;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: color 0.15s, background 0.15s;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Survol : la couleur principale. Le fond gris reste, il dit la cible cliquable ; c'est le
+     trait de l'icône qui prend la couleur. */
+  &:hover {
+    color: var(--color-primary);
+    background: var(--color-grayLight);
+  }
+
+  /* Confirmation : le vert de ce qui est validé, plus vif que le vert de la marque au survol
+     (4,4:1 sur le fond gris).
+     ⚠ CE N'EST PAS LA MÊME TEINTE QUE LE SURVOL, ET C'EST LA RAISON D'ÊTRE DE CE CHOIX. On
+     survole forcément le bouton qu'on vient de cliquer : à couleur identique, la copie ne se
+     signalerait plus que par le changement de dessin, et le pas de couleur au moment du clic
+     disparaîtrait. Le vert foncé de la marque ne fait pas l'affaire : trop proche du survol, le
+     pas ne se verrait pas. L'état garde la priorité sur le survol en étant déclaré après lui. */
+  &--copied,
+  &--copied:hover {
+    color: var(--color-statusSuccess);
+  }
+}
+
+// L'annonce du résultat : hors de la vue, mais lue par le lecteur d'écran.
+.copy-button__annonce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

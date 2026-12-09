@@ -1,0 +1,66 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.aliment-detail {
+  @include coquille-page;
+  // Le body global n'impose aucune police : on la pose ici pour tout le texte de la vue.
+  font-family: $font-base;
+}
+
+/* ==========================================
+   En-tête de la fiche, comme celui de la fiche recette de la maquette : les pastilles, le nom, sa
+   provenance, puis les valeurs en grands chiffres (CarteValeurs), dans une même carte.
+   ========================================== */
+.fa-tete {
+  @include carte;
+  padding: $space-xl;
+  gap: $space-l;
+
+  @media (max-width: $breakpoint-tablet) {
+    padding: $space-l $space-m;
+  }
+}
+
+.fa-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+}
+
+.fa-entete {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+  min-width: 0;
+}
+
+.fa-titre {
+  @include titre-de-page;
+  overflow-wrap: anywhere;
+}
+
+.fa-provenance {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Les cartes de la fiche : côte à côte quand la place le permet, l'une sous l'autre sinon, comme
+   « Ingrédients » et « Préparation ».
+   ========================================== */
+.fa-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: $space-m;
+}
+
+.fa-vide {
+  margin: 0;
+  padding: $space-l 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

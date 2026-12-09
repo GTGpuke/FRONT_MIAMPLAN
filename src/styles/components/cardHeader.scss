@@ -1,0 +1,65 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   En-tête d'une carte de liste (composant CardHeader).
+
+   UNE rangée : le titre, la recherche, puis les filtres et boutons. Une seule feuille, pour que
+   les écrans de liste ne divergent pas.
+
+   Cette feuille suppose que la carte qui l'accueille est une colonne flexible d'intervalle
+   $space-m. Les reprises de marge ci-dessous partent de ce 16.
+   ========================================== */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: $space-m;
+  flex-wrap: wrap;
+
+  /* 12 px sous la rangée : l'intervalle de la carte en vaut 16, on en reprend 4. On ne peut pas
+     régler un intervalle pour une seule paire d'enfants, d'où la marge négative ; elle ne touche
+     que cet écart-là et laisse les autres de la carte intacts. */
+  margin-bottom: -$space-xs;
+}
+
+// Le titre de la carte : celui de toute section (« Ingrédients » de la maquette).
+.card-header__title {
+  @include titre-de-section;
+}
+
+/* ⚠ C'EST LA RECHERCHE QUI PART À LA LIGNE EN PREMIER, et c'est voulu. Elle prend l'espace laissé
+   libre entre le titre et les actions, mais son plancher de 220 px l'empêche de se faire écraser :
+   un champ de saisie réduit à quelques dizaines de pixels ne sert plus à rien, alors qu'un titre
+   et deux boutons tiennent encore côte à côte. Son cadre la sépare du titre : aucun filet. */
+.card-header > .field {
+  flex: 1 1 220px;
+}
+
+/* ⚠ LE FILTRE ET L'ACTION NE SE SÉPARENT PAS. Laissés libres dans la rangée, ils se replieraient
+   chacun de son côté : le filtre resterait en haut à droite et le bouton tomberait seul en bas
+   à gauche, ce qui se lirait comme un défaut plutôt que comme une mise en page.
+   La marge automatique les garde collés à droite, y compris sur une ligne où ils sont seuls : sur
+   la rangée complète elle ne change rien, la recherche absorbant déjà tout l'espace. */
+.card-header__actions {
+  display: flex;
+  /* ⚠ ELLES PASSENT À LA LIGNE PLUTÔT QUE DE SORTIR DE LA CARTE : sur un téléphone, un total, un
+     filtre et deux boutons ne tiennent pas sur une ligne, et le dernier déborderait hors de la
+     carte. Sans effet tant qu'elles tiennent : elles restent groupées et à droite, simplement
+     sur deux lignes au besoin. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $space-s $space-m;
+  margin-left: auto;
+}
+
+/* ⚠ SOUS 768 PX, LE TITRE REPREND SA LIGNE. Laissée à son seul repli naturel, la rangée
+   passerait par un état bancal : le titre et une recherche restée courte en haut, la moitié
+   droite de la ligne vide, et les boutons relégués seuls en dessous. En donnant sa ligne au
+   titre, ce qui suit redevient une barre d'outils ordinaire : la recherche prend toute la
+   largeur, les actions se rangent à droite. C'est la même chose en plus petit, pas une autre
+   mise en page. */
+@media (max-width: $breakpoint-tablet) {
+  .card-header > .card-header__title {
+    flex: 1 1 100%;
+  }
+}

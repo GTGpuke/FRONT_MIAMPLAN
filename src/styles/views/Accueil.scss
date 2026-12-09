@@ -1,0 +1,33 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.accueil {
+  @include coquille-page;
+  // Le body global n'impose aucune police : on la pose ici pour tout le texte de la vue.
+  font-family: $font-base;
+}
+
+.accueil__carte {
+  @include carte;
+  padding: $space-xl;
+  gap: $space-m;
+}
+
+.accueil__titre {
+  @include titre-de-section;
+}
+
+.accueil__texte {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.accueil__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-s;
+}

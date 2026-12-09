@@ -1,0 +1,144 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.file-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-l) 20px;
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-input-border);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, background 0.18s ease;
+  outline: none;
+  user-select: none;
+}
+
+/* ==========================================
+   État survol, ou fichier glissé au-dessus.
+   ========================================== */
+.file-upload:hover:not(.file-upload--disabled):not(.file-upload--success),
+.file-upload--dragging {
+  border-color: var(--color-primary);
+  background: rgba($color-poireau, 0.03);
+}
+
+.file-upload:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba($color-poireau, 0.06);
+}
+
+/* ==========================================
+   Icône.
+   ========================================== */
+.file-upload__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.file-upload__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================
+   Texte principal.
+   ========================================== */
+.file-upload__label {
+  font-family: var(--font-base);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+}
+
+/* ==========================================
+   Texte secondaire (formats acceptés, etc.).
+   ========================================== */
+.file-upload__hint {
+  font-family: var(--font-base);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ==========================================
+   État désactivé.
+   ========================================== */
+.file-upload--disabled {
+  cursor: default;
+  border-color: var(--color-border);
+  background: var(--color-grayLight);
+}
+
+.file-upload--disabled .file-upload__icon {
+  color: var(--color-gray);
+}
+
+.file-upload--disabled .file-upload__label {
+  color: var(--color-gray);
+}
+
+.file-upload--disabled .file-upload__hint {
+  color: var(--color-gray);
+}
+
+/* ==========================================
+   État erreur.
+   ========================================== */
+.file-upload--error {
+  border-color: var(--color-statusDanger);
+  background: var(--color-surface);
+}
+
+.file-upload--error:hover:not(.file-upload--disabled) {
+  border-color: var(--color-statusDanger);
+  background: rgba($color-statusDanger, 0.03);
+}
+
+.file-upload--error .file-upload__icon {
+  color: var(--color-statusDanger);
+}
+
+.file-upload--error .file-upload__label {
+  color: var(--color-statusDanger);
+}
+
+/* ==========================================
+   État succès.
+   ========================================== */
+.file-upload--success {
+  border: 1.5px solid var(--color-success);
+  background: rgba($color-success, 0.08);
+  cursor: default;
+}
+
+.file-upload--success .file-upload__icon {
+  color: var(--color-success);
+}
+
+/* Le libellé est un texte : le vert de statut, le vert vif (3,3:1 sur blanc) reste à l'icône. */
+.file-upload--success .file-upload__label {
+  color: var(--color-statusSuccess);
+}
+
+/* ==========================================
+   Input natif caché.
+   ========================================== */
+.file-upload__input {
+  display: none;
+}

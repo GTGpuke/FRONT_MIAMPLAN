@@ -1,0 +1,122 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur principal.
+   ========================================== */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle--disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* ==========================================
+   Input masqué (accessibilité).
+   ========================================== */
+.toggle__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================
+   Piste de l'interrupteur.
+   ========================================== */
+.toggle__track {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: $radius-pill;
+  background: var(--color-input-border);
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.toggle--on .toggle__track {
+  background: var(--color-primary);
+}
+
+/* ==========================================
+   Curseur de l'interrupteur.
+   ========================================== */
+.toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 4px rgba($color-encre, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.toggle--on .toggle__thumb {
+  transform: translateX(20px);
+}
+
+/* ==========================================
+   Label.
+   ========================================== */
+.toggle__label {
+  font-family: var(--font-base);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.toggle--disabled .toggle__label {
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Version compacte (barre d'outils) : le libellé en petit au-dessus d'un interrupteur réduit.
+   Une seule définition, pour que les bascules des barres d'outils se ressemblent.
+   ========================================== */
+.toggle--compact {
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toggle--compact .toggle__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.toggle--compact .toggle__track {
+  width: 40px;
+  height: 22px;
+  border-radius: $radius-pill;
+}
+
+.toggle--compact .toggle__thumb {
+  width: 16px;
+  height: 16px;
+  top: 3px;
+  left: 3px;
+}
+
+.toggle--compact.toggle--on .toggle__thumb {
+  transform: translateX(18px);
+}
+
+/* ==========================================
+   Focus visible (accessibilité clavier).
+   ========================================== */
+.toggle__input:focus-visible + .toggle__track {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

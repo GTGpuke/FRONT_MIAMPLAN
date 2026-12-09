@@ -1,0 +1,350 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Conteneur.
+   ========================================== */
+.data-table-block {
+  width: 100%;
+}
+
+.data-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ==========================================
+   Tableau.
+   ========================================== */
+.data-table {
+  width: 100%;
+  min-width: var(--data-table-min-width);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+// Les en-têtes de la maquette : petites capitales espacées, atténuées.
+.data-table th {
+  padding: var(--space-s) var(--space-m) var(--space-s) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: var(--font-base);
+  color: var(--color-text-muted);
+}
+
+.data-table th:last-child {
+  padding-right: 0;
+}
+
+/* ==========================================
+   ⚠ TOUTES LES LIGNES ONT LA MÊME ÉPAISSEUR.
+
+   Laissée au contenu, elle varierait : un tableau dont les lignes portent un menu d'actions ou
+   un bouton mesurerait 65 px, un tableau de texte et de pastilles 52. Les deux vues d'un même
+   écran changeraient de rythme en passant de l'une à l'autre, et deux listes voisines ne se
+   liraient pas au même pas. Cette règle aligne les tableaux sans actions sur les autres.
+
+   La hauteur est écrite en ses termes et non en « 65px » : le contenu d'une ligne vaut au moins
+   la hauteur du déclencheur d'un menu d'actions (32), s'y ajoutent les deux retraits de cellule
+   et la bordure basse. Si l'un de ces termes change, la règle suit. La bordure compte : sans
+   elle on retombe à 64 et les tableaux ratent d'un pixel (mesuré au rendu).
+
+   C'est un MINIMUM : une ligne dont le texte se replie sur deux lignes grandit normalement.
+   ========================================== */
+.data-table tbody tr {
+  height: calc(32px + var(--space-m) * 2 + 1px);
+}
+
+.data-table td {
+  padding: var(--space-m) var(--space-m) var(--space-m) 0;
+  font-size: 14px;
+  line-height: 1.4;
+  font-family: var(--font-base);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-grayLight);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.data-table td:last-child {
+  padding-right: 0;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table--loading {
+  opacity: 0.72;
+}
+
+.data-table__row--clickable {
+  cursor: pointer;
+}
+
+/* Survol d'une ligne cliquable : toute la ligne se grise (repère visuel clair) + texte accentué. */
+.data-table__row--clickable:hover td {
+  background: var(--color-grayLight);
+  color: var(--color-text);
+}
+
+/* Le focus clavier d'une ligne cliquable : le même fond que son survol, cerné de la couleur
+   principale, pour qu'on voie quelle ligne Entrée va ouvrir. */
+.data-table__row--clickable:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.data-table__row--clickable:focus-visible td {
+  background: var(--color-grayLight);
+}
+
+.data-table__cell--name {
+  font-weight: 600;
+  padding-right: var(--space-l);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Les lignes de remplissage d'une dernière page incomplète : vides et masquées au lecteur
+   d'écran, elles ne réagissent pas au pointeur et ne se sélectionnent pas. */
+.data-table__row--placeholder td {
+  pointer-events: none;
+  user-select: none;
+}
+
+.data-table__cell--action {
+  width: 24px;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.data-table__th-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  font-family: var(--font-base);
+  color: inherit;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+/* Infobulle d'en-tête (headerExtra) : icône réduite, calée entre le libellé et les flèches. */
+.data-table__th-btn .tooltip-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.data-table__sort-icon {
+  width: 10px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.data-table__sort-path {
+  stroke: currentColor;
+  opacity: 0.22;
+  transition: opacity 0.15s ease, stroke 0.15s ease;
+}
+
+.data-table__sort-path--active {
+  stroke: var(--color-primary);
+  opacity: 1;
+}
+
+.data-table__th-btn:hover .data-table__sort-path:not(.data-table__sort-path--active) {
+  opacity: 0.55;
+}
+
+/* Préfixée par le tableau pour l'emporter sur « .data-table td », dont elle remplace la couleur
+   et le retrait. */
+.data-table .data-table__empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: var(--space-xl) 0;
+  font-style: italic;
+}
+
+/* ==========================================
+   Pagination.
+   ========================================== */
+/* ⚠ 16 PX ET NON 24. La dernière ligne du tableau porte déjà 16 px de marge basse : avec 24 de
+   plus, la pagination flotterait à 40 px du dernier texte, quand deux lignes du tableau ne sont
+   séparées que de 32. À 16, elle tombe dans le rythme des lignes, sur TOUS les tableaux du
+   back-office, qui partagent cette règle. */
+.data-table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: var(--space-m);
+}
+
+.data-table-pagination__label,
+.data-table-pagination__total {
+  font-family: var(--font-base);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.data-table-pagination__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--color-primary);
+  border: 1px solid transparent;
+  border-radius: $radius-pill;
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-white);
+  cursor: pointer;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.data-table-pagination__btn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.data-table-pagination__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.data-table-pagination__input {
+  width: 46px;
+  height: 30px;
+  border: 2px solid var(--color-primary);
+  border-radius: $radius-pill;
+  background: var(--color-surface);
+  font-family: var(--font-base);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-align: center;
+  outline: none;
+  box-sizing: border-box;
+}
+
+/* Le cadre porte déjà le vert de la marque : changer sa teinte au focus ne se verrait pas. Le
+   focus se dit donc par un contour détaché du cadre, comme ailleurs dans l'application. */
+.data-table-pagination__input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   Pied du tableau : sélection et pagination.
+   ========================================== */
+/* ⚠ COCHER UNE CASE NE DÉPLACE JAMAIS LA PAGINATION. Un compteur de sélection posé AU-DESSUS
+   d'elle la pousserait d'une ligne vers le bas dès la première case cochée. Le pied est une
+   grille à trois colonnes, les deux extrêmes de même largeur : la sélection à gauche, la
+   pagination au centre, une colonne vide à droite qui équilibre la première et garde la
+   pagination centrée. Sans sélection, la colonne de gauche est vide, et la pagination ne bouge
+   pas quand elle se remplit. Quand la place manque pour les deux côte à côte, la sélection
+   passe SOUS la pagination, jamais au-dessus. */
+.data-table-footer {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-s) 12px;
+  margin-top: var(--space-m);
+}
+
+/* La pagination garde ses règles (elle peut servir hors d'un tableau) ; dans le pied,
+   c'est lui qui porte la marge. */
+.data-table-footer > .data-table-pagination {
+  grid-column: 2;
+  margin-top: 0;
+}
+
+/* Une information secondaire, écrite comme les autres de l'application : petit texte atténué,
+   le compte en gras, et le montant séparé par un filet. Ni fond ni bordure. */
+.data-table-selection {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-family: var(--font-base);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.data-table-selection__count {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.data-table-selection__summary {
+  padding-left: var(--space-s);
+  border-left: 1px solid var(--color-border);
+  // Teinte de repli avant color-mix(), inconnu des navigateurs les plus anciens de la cible.
+  border-left: 1px solid color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+}
+
+/* La place manque pour le compte et la pagination côte à côte : le compte passe dessous, centré.
+   Avec un montant, il est plus long et passe dessous plus tôt. Seul, sans pagination à côté de
+   lui, il reste à sa place : rien à dégager, et pas d'écart d'une ligne vide au-dessus de lui. */
+@container (max-width: 600px) {
+  .data-table-footer--avec-pagination > .data-table-selection {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+}
+
+@container (max-width: 860px) {
+  .data-table-footer--avec-pagination > .data-table-selection--avec-resume {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+}
+
+/* ==========================================
+   Responsive.
+   ========================================== */
+@media (max-width: $breakpoint-tablet) {
+  .data-table-pagination {
+    gap: var(--space-xs);
+  }
+
+  .data-table-pagination__btn {
+    min-width: 34px;
+    height: 28px;
+    padding: 0 var(--space-s);
+    font-size: 11px;
+  }
+
+  .data-table-pagination__label,
+  .data-table-pagination__total {
+    font-size: 12px;
+  }
+
+  .data-table-pagination__input {
+    width: 40px;
+    height: 28px;
+    font-size: 13px;
+  }
+}

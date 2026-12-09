@@ -1,0 +1,155 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Page profil : un bandeau d'identité, puis des sections. Les sections sont des CARTES autonomes,
+   au patron des autres écrans du produit — même fond, même ombre, même titre en police de
+   titre — et non un patron « page de réglages » (icône en pastille + phrase de description) qui
+   ne ressemblerait à aucun autre écran.
+   ========================================== */
+.profile {
+  @include coquille-page;
+  max-width: 900px;
+}
+
+/* ==========================================
+   Bandeau d'identité : avatar à initiales, nom, sous-titre, actions à droite.
+   ========================================== */
+.profile__bandeau {
+  display: flex;
+  align-items: center;
+  gap: $space-l;
+  flex-wrap: wrap;
+  padding: $space-xl;
+  // Le cadre des cartes (mixin « carte ») : posé à plat, sans ombre.
+  background: var(--color-surface);
+  border-radius: $radius-xl;
+  box-sizing: border-box;
+}
+
+.profile__avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary-strong);
+  color: var(--color-white);
+  font-family: $font-title;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  user-select: none;
+}
+
+.profile__identite {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile__nom {
+  margin: 0;
+  font-family: $font-title;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile__sous-titre {
+  font-family: $font-base;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile__actions {
+  display: flex;
+  gap: $space-m;
+
+  /* Sous tablette, les actions passent sous l'identité, alignées à droite. */
+  @media (max-width: $breakpoint-tablet) {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* ==========================================
+   Sections : une carte par thème — l'en-tête accueille le titre et, à droite, l'action de la
+   section (le changement de mot de passe).
+   ========================================== */
+.profile__section {
+  @include carte;
+  gap: $space-m;
+  /* Pied réduit : chaque champ réserve déjà sous lui la zone de son message d'erreur (22 px,
+     c'est elle qui empêche la fiche de sauter en édition) — un padding bas plein s'y ajouterait
+     et creuserait le pied de la carte. */
+  padding: $space-xl $space-xl $space-m;
+  box-sizing: border-box;
+}
+
+.profile__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-m;
+  flex-wrap: wrap;
+}
+
+.profile__section-titre {
+  @include titre-de-section;
+}
+
+/* Deux champs par rangée sur grand écran, un seul en dessous de la tablette. */
+.profile__grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 $space-xl;
+  align-items: start;
+
+  /* Sur une colonne, la phrase d'aide de l'adresse toucherait le libellé « Poste » placé
+     dessous : un écart entre les rangées les sépare. */
+  @media (max-width: $breakpoint-tablet) {
+    grid-template-columns: 1fr;
+    row-gap: $space-s;
+  }
+}
+
+/* Le poste, grisé : il se lit dans le profil mais ne se change que dans « Gestion Admin ». */
+.profile__poste {
+  color: var(--color-text-muted);
+}
+
+
+/* Le lien de repli du mot de passe occupe sa propre rangée, aligné à gauche. */
+.profile__mdp-replier {
+  grid-column: 1 / -1;
+}
+
+/* « Mot de passe oublié ? » sous le champ « Mot de passe actuel » : le lien de l'écran de
+   connexion, aligné à droite sur sa propre ligne, sous la zone de message du champ. */
+.profile__mdp-actuel {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile__oubli {
+  align-self: flex-end;
+  margin: -6px 0 $space-s;
+  color: var(--color-text-muted);
+  font-family: $font-base;
+  font-size: 13px;
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}

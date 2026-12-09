@@ -1,0 +1,72 @@
+@use '../../assets/config/global' as *;
+
+@keyframes step-progress-spin {
+  to { transform: rotate(360deg); }
+}
+
+.step-progress {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+  padding: $space-xs 0;
+}
+
+.step-progress__item {
+  display: flex;
+  align-items: center;
+  gap: $space-m;
+  padding: $space-s $space-m;
+  border-radius: $radius-m;
+  transition: background 0.2s;
+
+  &--active  { background: rgba($color-poireau, 0.07); }
+  &--error   { background: rgba($color-statusDanger, 0.06); }
+  // Pas d'opacité sur l'étape en attente : son libellé est déjà atténué, et lisible.
+}
+
+.step-progress__icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg { width: 18px; height: 18px; }
+
+  .step-progress__item--done &    { color: var(--color-primary-strong); }
+  .step-progress__item--active &  { color: var(--color-text); }
+  .step-progress__item--error &   { color: var(--color-statusDanger); }
+  .step-progress__item--pending & { color: var(--color-text-muted); }
+}
+
+.step-progress__spinner {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-text);
+  border-radius: 50%;
+  animation: step-progress-spin 0.7s linear infinite;
+}
+
+.step-progress__label {
+  flex: 1;
+  font-family: $font-base;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+
+  .step-progress__item--pending & { color: var(--color-text-muted); font-weight: 500; }
+}
+
+.step-progress__badge {
+  font-family: $font-base;
+  font-size: 12px;
+  font-weight: 600;
+
+  .step-progress__item--active &  { color: var(--color-text); }
+  .step-progress__item--done &    { color: var(--color-successText); }
+  .step-progress__item--error &   { color: var(--color-statusDanger); }
+  .step-progress__item--pending & { color: var(--color-text-muted); font-weight: 400; }
+}

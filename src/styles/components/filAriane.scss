@@ -1,0 +1,101 @@
+@use '../../assets/config/global' as *;
+
+/* ==========================================
+   Retour et fil des pages précédentes (composant FilAriane), sur une ligne discrète au-dessus du
+   titre : « ← Retour », puis les pages parcourues, comme le « ← Mes recettes » de la maquette.
+
+   Un bouton « Retour » de 46 px de haut, entre le retrait de la page et l'intervalle avant le
+   titre, prendrait une centaine de pixels pour un mot. La ligne tient dans la hauteur d'un texte,
+   et la page lui cède le haut de sa coquille : les marges négatives ramènent son retrait à 16 px
+   et son intervalle à 8, quelle que soit la coquille, qui les déclare (--coquille-retrait,
+   --coquille-intervalle ; mixin coquille-page). Le bloc se pose donc en PREMIER dans la page.
+   ========================================== */
+.fil-ariane {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px $space-m;
+  min-width: 0;
+  max-width: 100%;
+  margin: calc(#{$space-m} - var(--coquille-retrait, #{$space-xl})) 0
+    calc(#{$space-s} - var(--coquille-intervalle, #{$space-l}));
+  font-family: $font-base;
+}
+
+// Le fil : un filet le sépare du retour ; un nom n'y ramène qu'au double-clic.
+.fil-ariane__fil {
+  min-width: 0;
+  max-width: 100%;
+  padding-left: $space-m;
+  border-left: 1px solid var(--color-border);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+.fil-ariane__liste {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fil-ariane__etape {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  // Un nom très long se coupe (l'infobulle le donne en entier) au lieu de pousser les autres.
+  max-width: 260px;
+
+  & + &::before {
+    content: "/";
+    margin: 0 $space-s;
+    flex-shrink: 0;
+  }
+}
+
+/* Un nom du fil : le survol le signale en pointillés, et le texte ne se sélectionne pas au
+   double-clic qui ramène à sa page. */
+.fil-ariane__nom {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+}
+
+// Le milieu replié d'un long fil, précédé de son séparateur.
+.fil-ariane__repli {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  &::before {
+    content: "/";
+    margin: 0 $space-s;
+  }
+}
+
+/* Le bouton « Retour » : un Button « text » du design system, ramené à la hauteur de sa ligne et
+   à la teinte atténuée du lien de la maquette ; le survol le fonce. */
+.fil-ariane__retour.btn {
+  height: auto;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+
+  &:hover:not(:disabled) {
+    opacity: 1;
+    color: var(--color-text);
+  }
+}

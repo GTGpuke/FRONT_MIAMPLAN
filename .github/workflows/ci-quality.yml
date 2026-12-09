@@ -1,0 +1,59 @@
+name: Qualité du code
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [dev, main]
+
+# Le jeton du workflow ne peut que lire le dépôt : aucune étape n'écrit sur GitHub.
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Typecheck · Lint · Tests · Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: TypeScript
+        run: npx tsc -b --noEmit
+
+      - name: TypeScript (tests)
+        run: npx tsc -p tests/tsconfig.json --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      # Porte d'audit : les seules tolérances admises, chacune motivée, sont celles
+      # d'audit-ci.jsonc.
+      - name: Audit des vulnérabilités
+        run: npx audit-ci --config audit-ci.jsonc
+
+      # Tests unitaires, d'intégration et de non-régression (Vitest + Testing Library), avec la
+      # couverture. Les seuils sont déclarés dans vitest.config.ts : la CI échoue si la couverture
+      # passe sous le plancher, sans quoi une régression de couverture serait invisible.
+      - name: Tests avec couverture
+        run: npm run test:coverage
+
+      - name: Upload du rapport de couverture
+        uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage/
+          retention-days: 7
+
+      - name: Build
+        run: npm run build
